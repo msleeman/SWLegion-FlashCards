@@ -8,6 +8,14 @@
   font-size:1.45em;line-height:.8;vertical-align:0;letter-spacing:0;
   display:inline-block;padding:0 .05em;speak:never}
 .lgi-preload{position:absolute;left:-9999px;top:0;visibility:hidden}
+/* Hover bubble for rules tooltips that carry icons: a native title tooltip
+   can't use the symbol font, so those titles move to data-lgtip and show here. */
+#lg-tip{position:fixed;z-index:10000;max-width:320px;padding:7px 10px;
+  background:#15151d;color:rgba(255,255,255,.92);border:1px solid rgba(245,197,24,.35);
+  border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.55);
+  font-size:12px;line-height:1.45;pointer-events:none;display:none;white-space:pre-line}
+#lg-tip.on{display:block}
+@media print{#lg-tip{display:none!important}}
 :root{
   --gold:#f5c518;--golddim:#a8870d;
   --red:#c0392b;--redbg:rgba(192,57,43,.15);
@@ -596,6 +604,11 @@ html,body{width:100%;height:100%;overflow:hidden;
   .pb-deck{margin-top:10pt;page-break-inside:avoid}
   .pb-cols{display:flex;gap:14pt}
   .pb-col{flex:1 1 0}
+  /* Command hand: name and pips, lowest pips first, in two columns */
+  .pc-list{columns:2;column-gap:14pt}
+  .pc-list li{break-inside:avoid;display:flex;gap:6pt;align-items:baseline}
+  .pc-pips{flex:0 0 3.2em;color:#000;letter-spacing:1pt;font-size:8pt}
+  .pc-zero{color:#777;letter-spacing:0;font-size:7.5pt}
   .pu-kwbare{font-size:7.5pt;color:#888;font-style:italic;margin-top:3pt}
   .pu-none{color:#999;font-style:italic}
   /* Real per-page margins. This must be @page, not padding on the container:

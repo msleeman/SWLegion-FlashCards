@@ -46,8 +46,46 @@ function _legionKey(tok){
 }
 const _LEGION_TOKEN_RE=/\[([A-Za-z][A-Za-z _0-9∞:]{0,30})\]/g;
 const _LEGION_SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,SELECT:1,OPTION:1,CODE:1,PRE:1};
+function _hasLegionGlyph(text){
+  if(!text||text.indexOf('[')<0) return false;
+  const re=new RegExp(_LEGION_TOKEN_RE.source,'g'); let m;
+  while((m=re.exec(text))) if(LEGION_GLYPHS[_legionKey(m[1])]) return true;
+  return false;
+}
+// Native title tooltips can't use the symbol font, so a title holding an
+// icon token moves to data-lgtip and shows in the #lg-tip hover bubble.
+function _legionTitles(root){
+  if(!root.querySelectorAll) return;
+  const els=[...root.querySelectorAll('[title]')];
+  if(root.hasAttribute&&root.hasAttribute('title')) els.push(root);
+  for(const el of els){
+    if(el.classList.contains('lgi')||!_hasLegionGlyph(el.title)) continue;
+    el.dataset.lgtip=el.title; el.removeAttribute('title');
+  }
+}
+function _initLegionTip(){
+  const tip=document.createElement('div');
+  tip.id='lg-tip'; tip.setAttribute('role','tooltip');
+  document.body.appendChild(tip);
+  let cur=null;
+  const hide=()=>{ cur=null; tip.classList.remove('on'); };
+  document.addEventListener('mouseover',e=>{
+    const el=e.target.closest&&e.target.closest('[data-lgtip]');
+    if(el===cur) return;
+    if(!el){ hide(); return; }
+    cur=el; tip.textContent=el.dataset.lgtip; legionIconize(tip);
+    tip.classList.add('on');
+    const r=el.getBoundingClientRect(), t=tip.getBoundingClientRect();
+    let x=Math.min(Math.max(8,r.left), innerWidth-t.width-8);
+    let y=r.bottom+6; if(y+t.height>innerHeight-8) y=Math.max(8,r.top-t.height-6);
+    tip.style.left=x+'px'; tip.style.top=y+'px';
+  });
+  document.addEventListener('scroll',hide,true);
+  document.addEventListener('mousedown',hide,true);
+}
 function legionIconize(root){
   if(!root) return;
+  _legionTitles(root);
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){
     if(!n.nodeValue||n.nodeValue.indexOf('[')<0) return NodeFilter.FILTER_REJECT;
     for(let p=n.parentNode;p&&p!==root.parentNode;p=p.parentNode){
@@ -85,6 +123,7 @@ function startLegionIcons(){
   const pre=document.createElement('i');
   pre.className='lgi lgi-preload'; pre.textContent='h'; pre.setAttribute('aria-hidden','true');
   document.body.appendChild(pre);
+  _initLegionTip();
   legionIconize(document.body);
   let queued=new Set(), scheduled=false;
   new MutationObserver(muts=>{
@@ -1718,6 +1757,41 @@ function sortUnitsByRank(units){
   });
 }
 
+// Keywords one unit's card gives other units in the same army. Lists store
+// each unit's keywords when imported, so this runs on every parse and again
+// on every saved list as it loads (older lists pick it up too).
+//   Bo-Katan Kryze: every Mandalorian Warriors unit (corps and Fire Support)
+//   in her army gains Mandalorians Are Stronger Together.
+const KEYWORD_GRANTS=[
+  {source:/^bo-katan kryze$/i, target:/^mandalorian warriors$/i,
+   keyword:/^mandalorians are stronger together$/i,
+   fallback:'Mandalorians Are Stronger Together'},
+];
+function applyKeywordGrants(army){
+  if(!army||!Array.isArray(army.units)) return army;
+  const nameOf=u=>(u.unit&&u.unit.n)||u.name||'';
+  for(const g of KEYWORD_GRANTS){
+    const src=army.units.find(u=>g.source.test(nameOf(u)));
+    if(!src) continue;
+    // Copy the source's own spelling so it matches the same flashcard.
+    const kw=(src.kws||[]).find(k=>g.keyword.test(k))||g.fallback;
+    let granted=false;
+    for(const u of army.units){
+      if(!g.target.test(nameOf(u))) continue;
+      u.kws=Array.isArray(u.kws)?u.kws:[];
+      if(u.kws.some(k=>g.keyword.test(k))) continue;
+      u.kws.push(kw); u.kws.sort((a,b)=>a.localeCompare(b));
+      granted=true;
+    }
+    // Only when a unit newly gained it, so a keyword the player removed from
+    // the list by hand is not forced back on every load.
+    if(granted&&Array.isArray(army.keywords)&&!army.keywords.some(k=>g.keyword.test(k))){
+      army.keywords.push(kw); army.keywords.sort();
+    }
+  }
+  return army;
+}
+
 function decodeArmy(url){
   const parsed=parseLegionHQUrl(url);
   if(!parsed) return null;
@@ -1749,7 +1823,7 @@ function decodeArmy(url){
     kws.forEach(kw=>allKeywords.add(kw));
   }
 
-  return {faction,points,units,keywords:[...allKeywords].sort()};
+  return applyKeywordGrants({faction,points,units,keywords:[...allKeywords].sort()});
 }
 
 // ─── TABLETOP ADMIRAL URL PARSER ─────────────────────────────────────────────
@@ -1851,7 +1925,7 @@ function buildTtaArmy(blocks, factionRaw){
     const fMap={'empire':'empire','rebel':'rebels','galacticrepublic':'republic',
                 'separatistalliance':'separatist','mercenary':'mercenary'};
     const faction=fMap[fLow]||fLow;
-    return{faction,points,units,keywords:[...allKeywords].sort(),source:'tta'};
+    return applyKeywordGrants({faction,points,units,keywords:[...allKeywords].sort(),source:'tta'});
 }
 
 // ─── TABLETOP ADMIRAL JSON EXPORT ────────────────────────────────────────────
@@ -1937,7 +2011,10 @@ function parseTtaJson(text){
 
 // ─── LIST PERSISTENCE ─────────────────────────────────────────────────────────
 function loadLists(){
-  try{ return JSON.parse(localStorage.getItem('swlegion_lists')||'[]'); }
+  try{
+    const lists=JSON.parse(localStorage.getItem('swlegion_lists')||'[]');
+    return Array.isArray(lists)?lists.map(applyKeywordGrants):[];
+  }
   catch(e){ return []; }
 }
 function saveLists(lists){
@@ -2524,6 +2601,28 @@ function listKeywordEntries(list){
   }).sort((a,b)=>a.name.localeCompare(b.name));
 }
 
+// Command cards chosen for the list (Tabletop Admiral JSON imports carry
+// them), for both print sheets: name and pips only, fewest pips first, then
+// by name. A card not found in COMMANDS has no known pips and goes last.
+function printCommandBlock(list){
+  const names=(list&&list.commandCards)||[];
+  if(!names.length) return '';
+  const key=s=>String(s||'').toLowerCase().replace(/[‘’]/g,"'").replace(/\s+/g,' ').trim();
+  const cards=names.map(n=>{
+    const c=typeof COMMANDS!=='undefined'?COMMANDS.find(x=>key(x.n)===key(n)):null;
+    return {name:String(n), pips:c&&typeof c.p==='number'?c.p:null};
+  }).sort((a,b)=>(a.pips===null?99:a.pips)-(b.pips===null?99:b.pips)
+                 ||a.name.localeCompare(b.name));
+  const pipCell=p=>p===null?'<span class="pc-pips pc-zero">?</span>'
+    :p===0?'<span class="pc-pips pc-zero">0</span>'
+    :`<span class="pc-pips">${'●'.repeat(p)}</span>`;
+  return `<div class="pb-deck">
+    <div class="pu-name">Command cards</div>
+    <ul class="pu-kwlist pc-list">${cards.map(c=>
+      `<li>${pipCell(c.pips)}<span>${escHtml(c.name)}</span></li>`).join('')}</ul>
+  </div>`;
+}
+
 function printListKeywords(listId){
   const list=getListById(listId);
   if(!list||!list.keywords||!list.keywords.length){
@@ -2552,6 +2651,7 @@ function printListKeywords(listId){
       <p class="pk-meta">${faction}${pts}${src} · ${sorted.length} keywords · Alphabetical</p>
     </div>
     <table class="pk-table"><tbody>${rows}</tbody></table>
+    ${printCommandBlock(list)}
     <p class="pk-footer">SW Legion Keywords App: ${new Date().toLocaleDateString()}</p>`;
   window.print();
 }
@@ -3132,6 +3232,7 @@ function printListUnits(listId){
       <p class="pk-meta">${faction}${pts} · ${totalMinis} units · By unit</p>
     </div>
     <table class="pu-table"><tbody>${rows}</tbody></table>
+    ${printCommandBlock(list)}
     ${deckBlock}
     <p class="pk-footer">SW Legion Keywords App: ${new Date().toLocaleDateString()}</p>`;
   whenImagesReady(pane).then(()=>window.print());
