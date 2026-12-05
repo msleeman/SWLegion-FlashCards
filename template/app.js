@@ -404,13 +404,21 @@ async function badSummary(){
     if(error) throw new Error(error);
     st.notes=summary; saveState();
     const el=document.getElementById('fs-notes');
-    if(el){ el.value=summary; el.oninput=()=>{ st.notes=el.value; saveState(); }; }
+    if(el){ el.value=summary; el.oninput=()=>{ st.notes=el.value; saveState(); }; syncNotesView(); }
     setStatus('AI summary ready','ok',2000);
   } catch(e){
     setStatus('AI unavailable — '+e.message,'err',3000);
   }
 }
 function cardSource(c){ return c._ownerDef ? 'Admin' : (c.credit||'legion.takras.net'); }
+// Copy the summary textarea into its display div, where [HIT] etc. get drawn
+// as Legion glyphs (legionIconize skips textareas: they can't mix fonts).
+function syncNotesView(){
+  const ta=document.getElementById('fs-notes'), view=document.getElementById('fs-notes-view');
+  if(!ta||!view) return;
+  view.textContent=ta.value;
+  legionIconize(view);
+}
 function showBack(c){
   document.getElementById('fs-front-content').style.display='none';
   document.getElementById('fs-back-content').style.display='block';
@@ -424,7 +432,17 @@ function showBack(c){
     const isOwner=(_currentUser?.email==='martinjsleeman@gmail.com');
     notesEl.readOnly=!isOwner;
     notesEl.style.opacity=isOwner?'1':'0.85';
-    if(isOwner) notesEl.oninput=()=>{ st.notes=notesEl.value; saveState(); };
+    notesEl.oninput=isOwner?()=>{ st.notes=notesEl.value; saveState(); }:null;
+    notesEl.onblur=()=>{ notesEl.classList.remove('editing'); syncNotesView(); };
+    notesEl.classList.remove('editing');
+    const view=document.getElementById('fs-notes-view');
+    if(view){
+      view.classList.toggle('owner',isOwner);
+      view.onclick=isOwner?()=>{
+        notesEl.classList.add('editing'); notesEl.focus();
+      }:null;
+    }
+    syncNotesView();
   }
   // Rules section (collapsed by default)
   _rulesOpen=false;

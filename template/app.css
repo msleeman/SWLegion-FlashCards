@@ -89,6 +89,12 @@ html,body{width:100%;height:100%;overflow:hidden;
 .fs-notes-label{font-size:10px;font-weight:700;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.6px}
 #fs-notes{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:8px;color:var(--white);font-size:13px;padding:8px 10px;font-family:inherit;resize:none;width:100%;min-height:80px;line-height:1.6;outline:none;box-sizing:border-box}
 #fs-notes:focus{border-color:rgba(245,197,24,.6)}
+/* A textarea can't mix in the symbol font, so the summary is shown in this
+   div (icons drawn) and the textarea only appears while the owner edits. */
+#fs-notes-view{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:8px;color:var(--white);font-size:13px;padding:8px 10px;min-height:80px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow-y:auto;opacity:.85}
+#fs-notes-view.owner{cursor:text;opacity:1}
+#fs-notes-view:empty::before{content:"Add your notes...";color:rgba(255,255,255,.35)}
+#fs-notes:not(.editing){display:none}
 #fs-rules-section{margin-top:2px}
 #fs-rules-header{display:flex;align-items:center;gap:8px;cursor:pointer;padding:5px 0;user-select:none;border-top:1px solid rgba(255,255,255,.08)}
 #fs-rules-preview{font-size:13px;color:rgba(255,255,255,.45);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
