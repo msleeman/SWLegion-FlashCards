@@ -72,7 +72,7 @@ def test_kill_points_count_dead_units_with_upgrades(play):
     assert kp(play) == ca
     b.locator(".pv-dead-btn").click()
     assert kp(play) == ca + cb
-    expect(play.locator("#pv-alive")).to_have_text("2 of 4")
+    expect(play.locator("#pv-alive")).to_have_text("2/4")
     a.locator(".pv-dead-btn").click()
     assert kp(play) == cb
 
@@ -80,6 +80,7 @@ def test_kill_points_count_dead_units_with_upgrades(play):
 def test_state_survives_reload_and_new_game_clears_it(play):
     play.locator(".pv-unit").nth(1).locator(".pv-dead-btn").click()
     play.locator(".pv-expend").first.click()
+    play.click("#pv-cmd-btn")
     play.locator(".pv-hand-card").first.click()
     before = kp(play)
     reopen(play)
@@ -115,7 +116,8 @@ def test_hover_popover_closes_when_mouse_leaves(play):
 
 
 def test_command_card_picked_from_the_full_set(play):
-    play.click("text=+ Add cards")
+    play.click("#pv-cmd-btn")
+    play.click("#pv-side >> text=+ Add")
     play.locator(".pv-pick", has_text="We Are Mandalorians").click()
     play.click("#pv-pick-bg >> text=Done")
     expect(play.locator(".pv-hand")).to_have_count(4)
@@ -163,3 +165,36 @@ def test_jump_buttons_scroll_to_each_unit_type(play):
     unit = play.locator(".pv-unit[data-rank='2']").first.bounding_box()
     bar = play.locator(".pv-bar").bounding_box()
     assert 0 <= unit["y"] - (bar["y"] + bar["height"]) <= 12
+
+
+def test_command_panel_takes_space_only_when_open(play):
+    units, side = play.locator("#pv-units"), play.locator("#pv-side")
+    expect(side).to_be_hidden()
+    wide = units.bounding_box()["width"]
+    play.click("#pv-cmd-btn")
+    expect(side).to_be_visible()
+    assert units.bounding_box()["width"] < wide
+    play.click("[aria-label='Close command cards']")
+    expect(side).to_be_hidden()
+    assert units.bounding_box()["width"] == wide
+
+
+def test_command_card_keywords_are_explained(play):
+    play.click("#pv-cmd-btn")
+    play.click("#pv-side >> text=+ Add")
+    play.locator(".pv-pick", has_text="A Higher Purpose").click()
+    play.click("#pv-pick-bg >> text=Done")
+    play.locator(".pv-hand-card[title='A Higher Purpose']").click()
+    chips = play.locator("#pv-cmd-kws [data-kw]")
+    assert chips.all_inner_texts() == ["Barrage", "Relentless", "Pierce 1"]
+    chips.first.hover()
+    expect(play.locator("#kw-pop .kwp-name")).to_have_text("Barrage")
+    play.locator("#kw-pop .kwp-more").click()
+    expect(play.locator("#kw-pop .kwp-rule")).to_be_visible()
+
+
+def test_command_keywords_skip_tokens_and_unit_names(play):
+    kws = lambda text: play.evaluate("t=>commandKeywords({d:t}).map(kwDisplay)", text)
+    assert kws("The unit leader gains 1 Dodge token and suffers 1 Wound.") == []
+    assert kws("When Super Tactical Command Droid is issued an Order, it gains Demoralize 2.") == ["Demoralize 2"]
+    assert kws("Sabine Wren gains Detonate 2: Thermal Charge.") == ["Detonate 2: Thermal Charge"]

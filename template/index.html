@@ -310,18 +310,21 @@
     <h1 id="pv-name"></h1>
     <nav class="pv-jump" id="pv-jump" aria-label="Jump to unit type"></nav>
     <div class="pv-stat kp" title="Points of this list's dead units, upgrades included">
-      Kill points <strong id="pv-kp">0</strong> <span id="pv-kp-total"></span></div>
-    <div class="pv-stat">Units alive <strong id="pv-alive"></strong></div>
+      Kill points <strong id="pv-kp">0</strong></div>
+    <div class="pv-stat" title="Units still alive, one activation each">Acts <strong id="pv-alive"></strong></div>
+    <button class="dark-pill" id="pv-cmd-btn" aria-expanded="false" aria-controls="pv-side" onclick="pvToggleCmd()">Command</button>
     <button class="dark-pill" onclick="pvReset()">New game</button>
   </div>
-  <div class="pv-wrap">
+  <div class="pv-wrap" id="pv-wrap">
     <div id="pv-units"></div>
-    <aside class="pv-side">
+    <aside class="pv-side" id="pv-side">
       <div class="pv-side-head">
         <h2>Command card</h2>
-        <button class="dark-pill" onclick="openCmdPicker()">+ Add cards</button>
+        <button class="dark-pill" onclick="openCmdPicker()">+ Add</button>
+        <button class="dark-pill" aria-label="Close command cards" onclick="pvToggleCmd(false)">&#10005;</button>
       </div>
       <div id="pv-cmd-now"></div>
+      <div id="pv-cmd-kws"></div>
       <div id="pv-cmd-hand"></div>
     </aside>
   </div>

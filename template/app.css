@@ -634,10 +634,13 @@ html,body{width:100%;height:100%;overflow:hidden;
   background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18)}
 .pv-stat{display:flex;align-items:baseline;gap:7px;font-size:13px;color:var(--white2);white-space:nowrap}
 .pv-stat strong{font-size:18px;color:var(--white);font-variant-numeric:tabular-nums}
-.pv-stat.kp strong{font-size:28px;line-height:1;color:var(--gold)}
-.pv-wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start;
+.pv-stat.kp strong{color:var(--gold)}
+.pv-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start;
   max-width:1500px;margin:0 auto;padding:16px 20px 60px}
-#pv-units{display:flex;flex-direction:column;gap:14px;min-width:0}
+/* The command panel takes space only while it is open. */
+.pv-wrap.cmd-open{grid-template-columns:minmax(0,1fr) 300px}
+.pv-wrap:not(.cmd-open) .pv-side{display:none}
+#pv-units{container-type:inline-size;display:flex;flex-direction:column;gap:14px;min-width:0}
 .pv-unit{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.1);border-radius:var(--rs);padding:12px 14px 14px}
 .pv-head{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}
 .pv-uname{font-size:17px;font-weight:700;color:var(--white)}
@@ -677,7 +680,11 @@ html,body{width:100%;height:100%;overflow:hidden;
 .pv-unit.dead .pv-uname{color:var(--white2);text-decoration:line-through;text-decoration-color:#ff4d3d;text-decoration-thickness:2px}
 .pv-unit.dead .pv-dead-btn{background:none;border-color:rgba(255,255,255,.25);color:var(--white2)}
 .pv-side{position:sticky;top:var(--pv-top);max-height:calc(100vh - var(--nav-h) - var(--pv-top) - 14px);overflow-y:auto}
-.pv-side-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.pv-side-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.pv-side-head h2{flex:1}
+#pv-cmd-kws .kw-tag{font-family:inherit;font-size:13.5px;padding:6px 11px}
+#pv-cmd-kws .ld-kwlbl{width:100%;color:rgba(255,255,255,.5)}
+.pv-cmd-nokw{margin-top:8px;font-size:12.5px;line-height:1.4;color:var(--white2)}
 .pv-side-head h2{font-size:15px;font-weight:700;color:var(--white)}
 .pv-cmd-big{aspect-ratio:726/1039;border-radius:10px;overflow:hidden;background:rgba(0,0,0,.4)}
 .pv-cmd-big img{width:100%;height:100%;object-fit:contain;display:block;cursor:zoom-in}
@@ -694,26 +701,34 @@ html,body{width:100%;height:100%;overflow:hidden;
 .pv-hand.used .pv-hand-x{color:#ff8a7d}
 #play-screen button:focus-visible,#pv-pick-bg button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media(max-width:1000px){
-  .pv-wrap{grid-template-columns:minmax(0,1fr)}
-  .pv-side{position:static;max-height:none;overflow:visible;order:-1;display:grid;grid-template-columns:170px minmax(0,1fr);gap:0 14px}
-  .pv-side-head{grid-column:1/-1}
-  #pv-cmd-hand{margin-top:0;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));align-content:start}
+  .pv-wrap,.pv-wrap.cmd-open{display:flex;flex-direction:column;align-items:stretch}
+  /* Pops out under the title bar and stays there while the units scroll. */
+  .pv-side{order:-1;z-index:15;top:var(--pv-bar-h,119px);max-height:46vh;margin:-16px -20px 0;padding:12px 20px 14px;
+    background:#101018;border-bottom:1px solid rgba(255,255,255,.18);box-shadow:0 8px 20px rgba(0,0,0,.5)}
+  .pv-side{display:grid;grid-template-columns:190px minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:0 16px}
+  .pv-side-head{grid-column:2;margin-bottom:6px}
+  #pv-cmd-now{grid-column:1;grid-row:1/span 3}
+  #pv-cmd-kws,#pv-cmd-hand{grid-column:2}
+  #pv-cmd-hand{align-content:start}
 }
 @media(max-width:700px){
   .pv-bar{padding:8px 12px;gap:6px 14px}
   .pv-bar h1{flex:1 1 40%;font-size:16px}
   .pv-jump button{padding:0 9px;font-size:12.5px}
   .pv-jump .lgi{display:none}
-  .pv-bar>.pv-stat{order:1}
+  .pv-bar>.pv-stat,.pv-bar>button:last-child{order:1}
+  .pv-bar>button:last-child{margin-left:auto}
   .pv-wrap{padding:12px 12px 50px}
+  .pv-side{margin:-12px -12px 0;padding:10px 12px;grid-template-columns:120px minmax(0,1fr);gap:0 12px}
   .pv-body{grid-template-columns:minmax(0,1fr)}
   .pv-card{grid-row:auto}
   .pv-upgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .pv-upg{width:auto}
 }
-/* Tablets and small laptops: three or more upgrades get a row of their own
-   under the unit card instead of stacking up beside it. */
-@media(min-width:701px) and (max-width:1366px){
+/* By the width the units actually have, which the command panel changes.
+   Medium: three or more upgrades get a row of their own under the unit card
+   instead of stacking up beside it. Wide: four fit beside it. */
+@container(min-width:640px) and (max-width:1020px){
   .pv-upgs{display:grid;grid-template-columns:repeat(2,minmax(0,176px))}
   .pv-upg{width:auto}
   .pv-upgs.many{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,210px))}
@@ -736,19 +751,24 @@ html,body{width:100%;height:100%;overflow:hidden;
 }
 /* Portrait: a full hand of seven on one row. */
 @media(min-width:701px) and (max-width:1000px){ #pv-cmd-hand{grid-template-columns:repeat(7,minmax(0,84px))} }
+@container(min-width:1021px){
+  .pv-upgs:has(.pv-upg:nth-child(4)) .pv-upg{width:calc(25% - 9px);max-width:176px}
+}
 /* iPad landscape: the browser leaves about 700px of height, so shrink the card
    in play and crop the hand to fit both without scrolling the side panel. */
 @media(min-width:1001px) and (max-height:860px){
-  .pv-cmd-big{width:min(190px,26vh);margin:0 auto}
-  .pv-hand-card{aspect-ratio:1}
+  .pv-cmd-big{width:min(170px,23vh);margin:0 auto}
+  .pv-hand-card{aspect-ratio:4/3}
   .pv-hand-card img{object-position:top}
 }
 /* Fingers: bigger targets, no double-tap zoom delay. */
 #play-screen,#pv-pick-bg,#kw-pop{-webkit-tap-highlight-color:transparent}
 #play-screen button,#play-screen img,#pv-pick-bg button,#kw-pop button{touch-action:manipulation}
 @media(pointer:coarse){
+  .pv-side-head .dark-pill{min-width:44px}
   .pv-info .kw-tag{font-size:14.5px;padding:9px 13px}
   .pv-info .ld-kwrow{gap:8px}
+  #pv-cmd-kws .kw-tag{font-size:14px;padding:8px 12px}
   .pv-dead-btn,.kwp-more,.pv-bar .dark-pill,.pv-side-head .dark-pill,.pv-pick-top .big-btn{min-height:44px}
   .pv-hand-x{min-height:40px}
   .pv-jump button{min-height:44px}

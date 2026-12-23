@@ -3314,6 +3314,12 @@ function savedUnitCost(u, upgCards){
     +upgCards.reduce((n,up)=>n+savedUpgradeCost(up),0);
 }
 
+// A keyword chip that opens the popover.
+function _pvChip(g){
+  return `<button type="button" class="kw-tag ld-kw ld-kw-${escHtml(g.card&&g.card.type||'')}`+
+    `${g.card?'':' nocard'}" data-kw="${_pvKws.push(g)-1}">${escHtml(kwDisplay(g))}</button>`;
+}
+
 function renderPlay(){
   const list=getListById(_pvListId);
   if(!list){ showScreen('lists-screen'); return; }
@@ -3330,10 +3336,8 @@ function renderPlay(){
     const removed=new Set(active?(u.kws||[]).map(kwParse)
       .filter(e=>!active.some(a=>kwSame(a,e))).map(e=>e.key):[]);
     const srcs=unitKeywordSources(u,removed);
-    const chip=g=>`<button type="button" class="kw-tag ld-kw ld-kw-${escHtml(g.card&&g.card.type||'')}`+
-      `${g.card?'':' nocard'}" data-kw="${_pvKws.push(g)-1}">${escHtml(kwDisplay(g))}</button>`;
     const kwRow=(lbl,gs)=>gs.length
-      ? `<div class="ld-kwrow"><span class="ld-kwlbl">${lbl}</span>${gs.map(chip).join('')}</div>` : '';
+      ? `<div class="ld-kwrow"><span class="ld-kwlbl">${lbl}</span>${gs.map(_pvChip).join('')}</div>` : '';
     const kws=kwRow('Unit',srcs.unit)+kwRow('Upgrades',srcs.upgrades);
     const art=savedUnitArt(u);
     const cost=savedUnitCost(u,upgCards);
@@ -3383,7 +3387,11 @@ function pvJump(rank){
   const el=scr.querySelector(`.pv-unit[data-rank="${rank}"]`);
   if(!el) return;
   // Land just below the sticky title bar.
-  const top=scr.scrollTop+el.getBoundingClientRect().top-scr.querySelector('.pv-bar').getBoundingClientRect().bottom-8;
+  // On a narrow screen an open command panel is stuck below the bar as well.
+  const wrap=document.getElementById('pv-wrap'), side=document.getElementById('pv-side');
+  const bar=scr.querySelector('.pv-bar').getBoundingClientRect().bottom;
+  const stacked=wrap.classList.contains('cmd-open')&&getComputedStyle(wrap).display==='flex';
+  const top=scr.scrollTop+el.getBoundingClientRect().top-bar-(stacked?side.offsetHeight:0)-8;
   scr.scrollTo({top, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 }
 
@@ -3436,17 +3444,88 @@ function renderPlayScore(){
   const sum=ks=>ks.reduce((n,k)=>n+_pvCosts[k],0);
   const dead=keys.filter(k=>st.dead[k]);
   document.getElementById('pv-kp').textContent=sum(dead);
-  document.getElementById('pv-kp-total').textContent='of '+sum(keys);
-  document.getElementById('pv-alive').textContent=`${keys.length-dead.length} of ${keys.length}`;
+  document.getElementById('pv-alive').textContent=`${keys.length-dead.length}/${keys.length}`;
 }
 function pvReset(){
   if(!confirm('Start a new game? This clears the dead units, crossed-off cards and the command card in play.')) return;
   // The command hand is part of the list, not of one game, so it stays.
-  pvSave(_pvListId,{cmds:pvState(_pvListId).cmds});
+  const {cmds,cmdOpen}=pvState(_pvListId);
+  pvSave(_pvListId,{cmds,cmdOpen});
   renderPlay();
 }
 
+// Keywords a command card's text hands out ("gains BARRAGE and Relentless").
+// The text has no markup, so look for the names of keywords that units and
+// upgrades carry. Rules text capitalises a keyword (OCR often leaves it in
+// caps) while everyday uses ("unit leader") stay lower case, unless a value
+// follows ("immobilize 1").
+// Never a keyword on a command card: tokens, wounds, "Mercenary unit", ...
+const _CMD_KW_NOT=/^(dodge|wound|cover|surge token|smoke tokens|mercenary|target|block|direct|equip|leader|ready|shields|transport|small)$/i;
+// Only with their value: "Super Tactical Command Droid", "Treat this card as".
+const _CMD_KW_VALUE=/^(tactical|treat|immobilize|poison)$/i;
+const _CMD_KW_PARAM=/^(teamwork|arm|detonate|coordinate|guardian|cache|immune|independent)$/i;
+let _cmdKwRe=null;
+function _cmdKwNames(){
+  const raws=[...Object.values(TTA_KEYWORDS),
+    ...[...Object.values(UNIT_DB),...Object.values(UPGRADE_DB)].flatMap(u=>u.k||[])];
+  const names=new Set(raws.map(kwParse).filter(e=>e.card)
+    .map(e=>e.base.replace(/[^\w' -]/g,'').replace(/ \d+$/,'').trim()));
+  // Longest first, so "Death From Above" wins over anything inside it.
+  return [...names].filter(n=>n.length>2&&!_CMD_KW_NOT.test(n)).sort((a,b)=>b.length-a.length);
+}
+function commandKeywords(c){
+  if(!_cmdKwRe) _cmdKwRe=new RegExp('(?<![A-Za-z])('+
+    _cmdKwNames().map(n=>n.replace(/[ -]+/g,'[ -]*')).join('|')+')(?![a-z])(?:\\s*(\\d+))?','gi');
+  const text=String(c&&c.d||''), found=[];
+  const title=w=>w.charAt(0).toUpperCase()+w.slice(1).toLowerCase();
+  _cmdKwRe.lastIndex=0;
+  for(let m;(m=_cmdKwRe.exec(text));){
+    const [all,kw,val]=m, rest=text.slice(m.index+all.length);
+    if(!/^[A-Z]/.test(kw)&&!val) continue;
+    if(/^\s+tokens?\b/i.test(rest)) continue;
+    // One card only resolves by its full name, "Detonate X (Charge Type)".
+    let e0=kwParse(kw);
+    if(!e0.card) e0=kwParse(kw+' X');
+    if(!e0.card||(_CMD_KW_VALUE.test(e0.base)&&!val)) continue;
+    let raw=e0.base+(val?' '+val:'');
+    const p=_CMD_KW_PARAM.test(e0.base)&&/^:\s*((?:[A-Z][\w-]+\s*)+(?:\d+)?)/.exec(rest);
+    if(p){
+      const words=p[1].trim().split(/\s+/);
+      if(words.join('').length>2) raw+=': '+words.map(title).join(' ');
+      _cmdKwRe.lastIndex=m.index+all.length+p[0].length;
+    }
+    const e=kwParse(raw);
+    e.card=e.card||e0.card;
+    if(!found.some(f=>f.key===e.key)) found.push({...e,label:''});
+  }
+  return found;
+}
+// Tabletop Admiral has filler ("asdf") for some cards' text.
+function commandTextMissing(c){ return String(c&&c.d||'').trim().length<25; }
+
 // ── Command cards ──
+// The panel stays out of the way until the title bar's Command button opens it;
+// whether it is open is remembered with the game.
+function pvToggleCmd(open){
+  const st=pvState(_pvListId);
+  st.cmdOpen=open===undefined?!st.cmdOpen:open;
+  pvSave(_pvListId,st);
+  closeKwPop();
+  _pvShowCmd(st.cmdOpen);
+}
+function _pvShowCmd(open){
+  document.getElementById('pv-wrap').classList.toggle('cmd-open',!!open);
+  const btn=document.getElementById('pv-cmd-btn');
+  btn.classList.toggle('active',!!open);
+  btn.setAttribute('aria-expanded',!!open);
+  _pvBarHeight();
+}
+// The title bar's height, so the panel can sit right under it on narrow screens.
+function _pvBarHeight(){
+  const scr=document.getElementById('play-screen');
+  scr.style.setProperty('--pv-bar-h',scr.querySelector('.pv-bar').offsetHeight+'px');
+}
+addEventListener('resize',_pvBarHeight);
 // The hand is the list's own command cards (Tabletop Admiral JSON imports have
 // them) plus any picked here, since list links don't carry them.
 function _cmdKey(s){ return String(s||'').toLowerCase().replace(/[‘’]/g,"'").replace(/\s+/g,' ').trim(); }
@@ -3466,12 +3545,18 @@ function renderPlayCommands(){
   const list=getListById(_pvListId), st=pvState(_pvListId);
   const hand=pvHand(list,st);
   const cur=hand.find(h=>h.n===st.cmd);
+  _pvShowCmd(st.cmdOpen);
   document.getElementById('pv-cmd-now').innerHTML=cur
     ? `<div class="pv-cmd-big${cur.c&&cur.c.i?'':' noart'}">${_cmdImg(cur.c,
         `alt="${escHtml(cur.n)}" onclick="openImgViewer(this.src,this.alt)"`)}
         <span class="pv-artname">${escHtml(cur.n)}</span></div>`
     : `<div class="pv-cmd-none">${hand.length?'Tap a card below to put it in play.'
         :'Add your command cards to pick one.'}</div>`;
+  const kws=cur?commandKeywords(cur.c):[];
+  document.getElementById('pv-cmd-kws').innerHTML=kws.length
+    ? `<div class="ld-kwrow"><span class="ld-kwlbl">Keywords</span>${kws.map(_pvChip).join('')}</div>`
+    : cur&&commandTextMissing(cur.c)
+      ? '<p class="pv-cmd-nokw">Keywords aren&rsquo;t available for this card yet. Tap the card to read it.</p>' : '';
   document.getElementById('pv-cmd-hand').innerHTML=hand.map((h,i)=>{
     const used=!!st.cmdUsed[h.n], on=h.n===st.cmd;
     return `<div class="pv-hand${used?' used':''}${on?' on':''}">
@@ -3618,7 +3703,8 @@ function _initKwPop(){
     if(_kwPopFor&&!_kwPop.contains(e.target)&&!chipOf(e)) closeKwPop();
   });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeKwPop(); closeCmdPicker(); } });
-  scr.addEventListener('scroll',closeKwPop,{passive:true});
+  // Capture, so scrolling the command panel closes it too.
+  scr.addEventListener('scroll',closeKwPop,{passive:true,capture:true});
   addEventListener('resize',closeKwPop);
 }
 _initKwPop();
