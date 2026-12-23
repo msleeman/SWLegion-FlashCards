@@ -134,7 +134,7 @@ def test_only_expendable_upgrades_get_an_expend_button(play):
     card = play.locator(".pv-upg.expend").first
     card.locator(".pv-expend").click()
     expect(card).to_have_class("pv-upg expend used")
-    expect(card.locator(".pv-expend")).to_have_text("Expended · Undo")
+    expect(card.locator(".pv-expend")).to_have_text("Undo")
     card.locator(".pv-expend").click()
     expect(card).to_have_class("pv-upg expend")
 
@@ -198,3 +198,21 @@ def test_command_keywords_skip_tokens_and_unit_names(play):
     assert kws("The unit leader gains 1 Dodge token and suffers 1 Wound.") == []
     assert kws("When Super Tactical Command Droid is issued an Order, it gains Demoralize 2.") == ["Demoralize 2"]
     assert kws("Sabine Wren gains Detonate 2: Thermal Charge.") == ["Detonate 2: Thermal Charge"]
+
+
+def test_every_command_card_has_real_text(play):
+    assert play.evaluate("COMMANDS.filter(commandTextMissing).map(c=>c.n)") == []
+
+
+@pytest.mark.parametrize("width", [820, 1180, 1440])
+def test_six_upgrades_fit_one_row_under_the_unit_card(page, page_url, width):
+    page.set_viewport_size({"width": width, "height": 900})
+    names = ["Micro-Grenade Launcher", "Concussion Grenades", "Jetpack Rockets",
+             "Full Beskar Armor", "Smoke Grenades", "Whipcord Launcher"]
+    open_play(page, page_url, {**ARMY, "units": [{"name": "Mandalorian Warriors", "upgrades": names}]})
+    page.click("#pv-cmd-btn")   # the narrowest the units get
+    boxes = [u.bounding_box() for u in page.locator(".pv-upg").all()]
+    card, info = page.locator(".pv-card").bounding_box(), page.locator(".pv-info").bounding_box()
+    assert len(boxes) == 6 and len({round(b["y"]) for b in boxes}) == 1
+    assert boxes[0]["y"] >= max(card["y"] + card["height"], info["y"] + info["height"])
+    assert info["x"] > card["x"] + card["width"]

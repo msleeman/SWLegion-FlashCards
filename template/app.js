@@ -3365,7 +3365,7 @@ function renderPlay(){
           <div class="pv-info">
             ${kws||'<div class="ld-kwrow"><span class="ld-kwlbl">No keywords</span></div>'}
           </div>
-          ${upgs?`<div class="pv-upgs${upgCards.length>2?' many':''}">${upgs}</div>`:''}
+          ${upgs?`<div class="pv-upgs" style="--n:${Math.min(6,Math.max(4,upgCards.length))}">${upgs}</div>`:''}
         </div>
       </section>`;
     }).join('');
@@ -3416,7 +3416,7 @@ function _pvUpgrade(up, key, st){
       onclick="pvToggleUsed('${key}')">${_pvExpendLabel(used)}</button>`:''}
   </div>`;
 }
-function _pvExpendLabel(used){ return used?'Expended &middot; Undo':'&#10005; Expend'; }
+function _pvExpendLabel(used){ return used?'Undo':'&#10005; Expend'; }
 
 function _pvFlip(map, key){ if(map[key]) delete map[key]; else map[key]=1; return !!map[key]; }
 
@@ -3476,7 +3476,8 @@ function _cmdKwNames(){
 function commandKeywords(c){
   if(!_cmdKwRe) _cmdKwRe=new RegExp('(?<![A-Za-z])('+
     _cmdKwNames().map(n=>n.replace(/[ -]+/g,'[ -]*')).join('|')+')(?![a-z])(?:\\s*(\\d+))?','gi');
-  const text=String(c&&c.d||''), found=[];
+  // The card's own name can hold one: Overwhelming Barrage names its weapon.
+  const text=String(c&&c.d||'').split(c&&c.n||'\n').join(' '), found=[];
   const title=w=>w.charAt(0).toUpperCase()+w.slice(1).toLowerCase();
   _cmdKwRe.lastIndex=0;
   for(let m;(m=_cmdKwRe.exec(text));){

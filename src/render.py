@@ -541,7 +541,20 @@ def build_commands_db_js():
     return _commands_to_js(cards)
 
 
+def _apply_command_text(cards):
+    """Put data/command_text.json (hand-checked against the art) over a card's
+    text. Applied after the cache load, so a cached build gets it too."""
+    path = os.path.join(HERE, 'data', 'command_text.json')
+    if not os.path.exists(path):
+        return cards
+    with open(path, encoding='utf-8') as f:
+        text = json.load(f)
+    return [{**{k: v for k, v in c.items() if k != 'o'}, 'd': text[c['n']]}
+            if c.get('n') in text else c for c in cards]
+
+
 def _commands_to_js(cards):
+    cards = _apply_command_text(cards)
     lines = ['const COMMANDS = [']
     for c in cards:
         lines.append('  ' + json.dumps({k: v for k, v in c.items() if v not in ('', None)},
