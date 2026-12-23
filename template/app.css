@@ -515,7 +515,7 @@ html,body{width:100%;height:100%;overflow:hidden;
 #img-viewer{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.88);display:none;
   flex-direction:column;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
 #img-viewer.on{display:flex}
-#img-viewer img{max-width:min(1000px,100%);max-height:85vh;object-fit:contain;border-radius:8px}
+#img-viewer img{width:min(1000px,100%);height:85vh;object-fit:contain}
 #img-viewer-cap{color:var(--white2);font-size:14px;margin-top:10px}
 
 /* ── PRINT KEYWORDS ───────────────────────────────────────────────────────── */
@@ -628,6 +628,10 @@ html,body{width:100%;height:100%;overflow:hidden;
   padding:10px 20px;background:#0a0a0f;border-bottom:1px solid rgba(255,255,255,.1)}
 .pv-bar h1{font-size:18px;font-weight:700;color:var(--white);flex:1;min-width:120px;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-jump{display:flex;gap:6px;min-width:0;overflow-x:auto;scrollbar-width:none}
+.pv-jump button{flex:none;display:flex;align-items:center;gap:6px;min-height:36px;padding:0 11px;border-radius:8px;cursor:pointer;
+  font-family:inherit;font-size:13px;font-weight:600;color:var(--white);
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18)}
 .pv-stat{display:flex;align-items:baseline;gap:7px;font-size:13px;color:var(--white2);white-space:nowrap}
 .pv-stat strong{font-size:18px;color:var(--white);font-variant-numeric:tabular-nums}
 .pv-stat.kp strong{font-size:28px;line-height:1;color:var(--gold)}
@@ -640,13 +644,12 @@ html,body{width:100%;height:100%;overflow:hidden;
 .pv-cost{margin-left:auto;font-size:14px;color:var(--white2);font-variant-numeric:tabular-nums}
 .pv-dead-btn{font:600 13px/1 inherit;font-family:inherit;min-height:36px;padding:0 14px;border-radius:8px;cursor:pointer;
   background:rgba(192,57,43,.14);border:1px solid rgba(192,57,43,.7);color:#f4a3a3}
-.pv-dead-btn:hover{background:rgba(192,57,43,.35)}
 .pv-body{display:grid;grid-template-columns:minmax(0,min(420px,48%)) minmax(0,1fr);gap:12px 16px;margin-top:10px;align-items:start}
 .pv-card{grid-row:1/span 2;aspect-ratio:420/295;border-radius:8px;overflow:hidden;background:rgba(0,0,0,.4)}
 .pv-card img{width:100%;height:100%;object-fit:contain;display:block;cursor:zoom-in}
 /* The card's name stands in only when there is no art to show. */
 .pv-artname{display:none}
-.noart>.pv-artname,.noart .pv-upg-hit>.pv-artname{display:flex;height:100%;align-items:center;justify-content:center;
+.noart>.pv-artname{display:flex;height:100%;align-items:center;justify-content:center;
   text-align:center;padding:10px;font-size:13px;color:var(--white2)}
 .pv-info .ld-kwrow{margin-top:0}
 .pv-info .ld-kwrow+.ld-kwrow{margin-top:10px}
@@ -654,22 +657,16 @@ html,body{width:100%;height:100%;overflow:hidden;
 .pv-info .ld-kwlbl{width:100%;color:rgba(255,255,255,.5)}
 .pv-upgs{display:flex;flex-wrap:wrap;gap:12px}
 .pv-upg{position:relative;width:176px}
-.pv-upg-hit{position:relative;display:block;width:100%;aspect-ratio:420/601;padding:0;border:0;border-radius:8px;
-  overflow:hidden;background:rgba(0,0,0,.4);cursor:pointer;font-family:inherit}
-.pv-upg-hit img{width:100%;height:100%;object-fit:contain;display:block}
-.pv-upg-cap{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:32px;margin-top:4px;
-  font-size:12.5px;line-height:1.3;color:var(--white2)}
-.pv-zoom{flex:none;width:32px;height:32px;border:0;border-radius:8px;cursor:pointer;
-  background:rgba(255,255,255,.07);color:var(--white);font-size:16px;line-height:1}
-.pv-zoom:hover{background:rgba(255,255,255,.16)}
-.pv-expend{width:100%;min-height:36px;margin-top:4px;border-radius:8px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;
-  background:rgba(46,160,80,.16);border:1px solid rgba(90,200,120,.65);color:#a5e8b8}
-.pv-expend:hover{background:rgba(46,160,80,.32)}
-.pv-upg.used .pv-expend{background:none;border-color:rgba(255,77,61,.6);color:#ff8a7d}
-.pv-upg-cap em{font-style:normal;color:rgba(255,255,255,.45)}
+.pv-upg-art{position:relative;aspect-ratio:420/601;border-radius:8px;overflow:hidden;background:rgba(0,0,0,.4)}
+.pv-upg-art img{width:100%;height:100%;object-fit:contain;display:block;cursor:zoom-in}
+.pv-upg-cap{margin:6px 0 2px;font-size:12.5px;line-height:1.3;color:var(--white2)}
+.pv-upg-cap em{font-style:normal;color:rgba(255,255,255,.55)}
+.pv-expend{width:100%;min-height:44px;margin-top:4px;border-radius:8px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:700;
+  background:#c0392b;border:1px solid #c0392b;color:#fff}
+.pv-upg.used .pv-expend{background:none;border-color:rgba(255,77,61,.6);color:#ff8a7d;font-weight:600}
 /* The X: two diagonals corner to corner, over a dimmed card. */
-.pv-upg.used .pv-upg-hit img,.pv-hand.used img{filter:grayscale(1) brightness(.45)}
-.pv-upg.used .pv-upg-hit::after,.pv-hand.used .pv-hand-card::after{content:"";position:absolute;inset:0;
+.pv-upg.used .pv-upg-art img,.pv-hand.used img{filter:grayscale(1) brightness(.45)}
+.pv-upg.used .pv-upg-art::after,.pv-hand.used .pv-hand-card::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:
     linear-gradient(to top right,transparent calc(50% - 3px),#ff4d3d calc(50% - 2px),#ff4d3d calc(50% + 2px),transparent calc(50% + 3px)),
     linear-gradient(to bottom right,transparent calc(50% - 3px),#ff4d3d calc(50% - 2px),#ff4d3d calc(50% + 2px),transparent calc(50% + 3px))}
@@ -679,7 +676,7 @@ html,body{width:100%;height:100%;overflow:hidden;
 .pv-unit.dead .pv-body{display:none}
 .pv-unit.dead .pv-uname{color:var(--white2);text-decoration:line-through;text-decoration-color:#ff4d3d;text-decoration-thickness:2px}
 .pv-unit.dead .pv-dead-btn{background:none;border-color:rgba(255,255,255,.25);color:var(--white2)}
-.pv-side{position:sticky;top:76px;max-height:calc(100vh - var(--nav-h) - 90px);overflow-y:auto}
+.pv-side{position:sticky;top:var(--pv-top);max-height:calc(100vh - var(--nav-h) - var(--pv-top) - 14px);overflow-y:auto}
 .pv-side-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .pv-side-head h2{font-size:15px;font-weight:700;color:var(--white)}
 .pv-cmd-big{aspect-ratio:726/1039;border-radius:10px;overflow:hidden;background:rgba(0,0,0,.4)}
@@ -694,24 +691,75 @@ html,body{width:100%;height:100%;overflow:hidden;
 .pv-hand.on .pv-hand-card{outline:2px solid var(--gold);outline-offset:2px}
 .pv-hand-x{width:100%;min-height:32px;margin-top:4px;border:0;border-radius:6px;background:rgba(255,255,255,.06);
   color:var(--white2);cursor:pointer;font-size:13px}
-.pv-hand-x:hover{background:rgba(192,57,43,.35);color:#fff}
 .pv-hand.used .pv-hand-x{color:#ff8a7d}
 #play-screen button:focus-visible,#pv-pick-bg button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media(max-width:1000px){
   .pv-wrap{grid-template-columns:minmax(0,1fr)}
-  .pv-side{position:static;max-height:none;order:-1;display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 14px}
+  .pv-side{position:static;max-height:none;overflow:visible;order:-1;display:grid;grid-template-columns:170px minmax(0,1fr);gap:0 14px}
   .pv-side-head{grid-column:1/-1}
-  #pv-cmd-hand{margin-top:0;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));align-content:start}
+  #pv-cmd-hand{margin-top:0;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));align-content:start}
 }
-@media(max-width:760px){
+@media(max-width:700px){
   .pv-bar{padding:8px 12px;gap:6px 14px}
   .pv-bar h1{flex:1 1 40%;font-size:16px}
+  .pv-jump button{padding:0 9px;font-size:12.5px}
+  .pv-jump .lgi{display:none}
   .pv-bar>.pv-stat{order:1}
   .pv-wrap{padding:12px 12px 50px}
   .pv-body{grid-template-columns:minmax(0,1fr)}
   .pv-card{grid-row:auto}
   .pv-upgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .pv-upg{width:auto}
+}
+/* Tablets and small laptops: three or more upgrades get a row of their own
+   under the unit card instead of stacking up beside it. */
+@media(min-width:701px) and (max-width:1366px){
+  .pv-upgs{display:grid;grid-template-columns:repeat(2,minmax(0,176px))}
+  .pv-upg{width:auto}
+  .pv-upgs.many{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,210px))}
+  .pv-unit:has(.pv-upgs.many) .pv-card{grid-row:auto}
+}
+/* Wide enough for one title row: words only on tablets, symbols too beyond. */
+@media(min-width:1100px){ .pv-bar{flex-wrap:nowrap} }
+@media(min-width:1100px) and (max-width:1366px){
+  .pv-bar{gap:14px}
+  .pv-bar h1{min-width:70px}
+  .pv-jump button{padding:0 9px;font-size:12.5px}
+  .pv-jump .lgi{display:none}
+}
+#play-screen{--pv-top:76px}
+/* Narrower: the jump buttons take a row of their own, shared evenly. */
+@media(max-width:1099px){
+  #play-screen{--pv-top:132px}
+  .pv-jump{order:2;flex:1 0 100%}
+  .pv-jump button{flex:1 0 auto;justify-content:center}
+}
+/* Portrait: a full hand of seven on one row. */
+@media(min-width:701px) and (max-width:1000px){ #pv-cmd-hand{grid-template-columns:repeat(7,minmax(0,84px))} }
+/* iPad landscape: the browser leaves about 700px of height, so shrink the card
+   in play and crop the hand to fit both without scrolling the side panel. */
+@media(min-width:1001px) and (max-height:860px){
+  .pv-cmd-big{width:min(190px,26vh);margin:0 auto}
+  .pv-hand-card{aspect-ratio:1}
+  .pv-hand-card img{object-position:top}
+}
+/* Fingers: bigger targets, no double-tap zoom delay. */
+#play-screen,#pv-pick-bg,#kw-pop{-webkit-tap-highlight-color:transparent}
+#play-screen button,#play-screen img,#pv-pick-bg button,#kw-pop button{touch-action:manipulation}
+@media(pointer:coarse){
+  .pv-info .kw-tag{font-size:14.5px;padding:9px 13px}
+  .pv-info .ld-kwrow{gap:8px}
+  .pv-dead-btn,.kwp-more,.pv-bar .dark-pill,.pv-side-head .dark-pill,.pv-pick-top .big-btn{min-height:44px}
+  .pv-hand-x{min-height:40px}
+  .pv-jump button{min-height:44px}
+  #pv-pick-q{font-size:16px}   /* under 16px, Safari zooms the page on focus */
+}
+/* Hover styles only where there is a hover, or they stick after a tap. */
+@media(hover:hover){
+  .pv-dead-btn:hover{background:rgba(192,57,43,.35)}
+  .pv-hand-x:hover{background:rgba(192,57,43,.35);color:#fff}
+  .pv-jump button:hover{background:rgba(255,255,255,.16)}
+  .pv-expend:hover{background:#d64a3a}
 }
 /* Command card picker */
 #pv-pick-bg{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;

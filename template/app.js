@@ -3344,7 +3344,7 @@ function renderPlay(){
       const dead=!!st.dead[key];
       const label=u.name+(copies>1?' #'+(i+1):'');
       const upgs=upgCards.map((up,j)=>_pvUpgrade(up,`${key}-${j}`,st)).join('');
-      return `<section class="pv-unit${dead?' dead':''}" data-unit="${key}">
+      return `<section class="pv-unit${dead?' dead':''}" data-unit="${key}" data-rank="${rankIndex(u.rank)}">
         <div class="pv-head">
           <span class="pv-uname">${escHtml(label)}</span>
           ${u.title?`<span class="ld-unit-title">${escHtml(u.title)}</span>`:''}
@@ -3361,7 +3361,7 @@ function renderPlay(){
           <div class="pv-info">
             ${kws||'<div class="ld-kwrow"><span class="ld-kwlbl">No keywords</span></div>'}
           </div>
-          ${upgs?`<div class="pv-upgs">${upgs}</div>`:''}
+          ${upgs?`<div class="pv-upgs${upgCards.length>2?' many':''}">${upgs}</div>`:''}
         </div>
       </section>`;
     }).join('');
@@ -3369,30 +3369,46 @@ function renderPlay(){
   document.getElementById('pv-units').innerHTML=html
     ||`<div class="lists-empty">This list was saved before unit details were kept.
         Re-import it to play with it here.</div>`;
+  document.getElementById('pv-jump').innerHTML=PV_RANKS.map(([label,icon],r)=>
+    all.some(u=>rankIndex(u.rank)===r)
+      ? `<button type="button" onclick="pvJump(${r})"><i class="lgi" aria-hidden="true">${icon}</i>${label}</button>` : '').join('');
   renderPlayScore();
   renderPlayCommands();
 }
 
-// One upgrade card. Tapping it crosses it off. Cards with the expend icon also
-// get a labelled button, so the once-per-game ones stand out from the rest.
+// Jump buttons in the title bar, by rankIndex(), with each rank's card symbol.
+const PV_RANKS=[['Commander','5'],['Operative','b'],['Corps','6'],['Special','7'],['Support','8'],['Heavy','9']];
+function pvJump(rank){
+  const scr=document.getElementById('play-screen');
+  const el=scr.querySelector(`.pv-unit[data-rank="${rank}"]`);
+  if(!el) return;
+  // Land just below the sticky title bar.
+  const top=scr.scrollTop+el.getBoundingClientRect().top-scr.querySelector('.pv-bar').getBoundingClientRect().bottom-8;
+  scr.scrollTo({top, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+
+// One upgrade card. Tapping the art enlarges it; only the Expend button (on
+// cards printed with the expend icon) crosses it off.
+function _pvCanExpend(up){
+  const tta=ttaUpgradeOf(up);
+  return !!(tta&&tta.a&&EXPEND_UPGRADES[tta.a]);
+}
 function _pvUpgrade(up, key, st){
   const src=savedUpgradeArt(up);
   const cost=savedUpgradeCost(up);
-  const used=!!st.used[key];
-  const tta=ttaUpgradeOf(up);
-  const expend=!!(tta&&tta.a&&EXPEND_UPGRADES[tta.a]);
-  return `<div class="pv-upg${expend?' expend':''}${used?' used':''}${src?'':' noart'}" data-upg="${key}">
-    <button type="button" class="pv-upg-hit" aria-pressed="${used}" aria-label="Cross off ${escHtml(up.n)}"
-      title="Tap to cross off" onclick="pvToggleUsed('${key}')">
-      ${src?`<img src="${src}" alt="" onerror="this.closest('.pv-upg').classList.add('noart');this.remove()">`:''}
-      <span class="pv-artname">${escHtml(up.n)}</span></button>
-    <div class="pv-upg-cap"><span>${escHtml(up.n)}${cost?` <em>${cost}</em>`:''}</span>
-      ${src?`<button type="button" class="pv-zoom" aria-label="Enlarge ${escHtml(up.n)}" title="Enlarge"
-        onclick="openImgViewer(${escHtml(JSON.stringify(src))},${escHtml(JSON.stringify(up.n))})">&#10530;</button>`:''}</div>
+  const expend=_pvCanExpend(up);
+  const used=expend&&!!st.used[key];
+  return `<div class="pv-upg${expend?' expend':''}${used?' used':''}" data-upg="${key}">
+    <div class="pv-upg-art${src?'':' noart'}">
+      ${src?`<img src="${src}" alt="${escHtml(up.n)} card" onclick="openImgViewer(this.src,this.alt)"
+        onerror="this.parentNode.classList.add('noart');this.remove()">`:''}
+      <span class="pv-artname">${escHtml(up.n)}</span></div>
+    <div class="pv-upg-cap"><span>${escHtml(up.n)}${cost?` <em>${cost}</em>`:''}</span></div>
     ${expend?`<button type="button" class="pv-expend" aria-pressed="${used}" aria-label="Expend ${escHtml(up.n)}"
-      onclick="pvToggleUsed('${key}')">${used?'Expended':'&#10005; Expend'}</button>`:''}
+      onclick="pvToggleUsed('${key}')">${_pvExpendLabel(used)}</button>`:''}
   </div>`;
 }
+function _pvExpendLabel(used){ return used?'Expended &middot; Undo':'&#10005; Expend'; }
 
 function _pvFlip(map, key){ if(map[key]) delete map[key]; else map[key]=1; return !!map[key]; }
 
@@ -3411,9 +3427,9 @@ function pvToggleUsed(key){
   pvSave(_pvListId,st);
   const el=document.querySelector(`#pv-units [data-upg="${key}"]`);
   el.classList.toggle('used',used);
-  el.querySelector('.pv-upg-hit').setAttribute('aria-pressed',used);
   const btn=el.querySelector('.pv-expend');
-  if(btn){ btn.innerHTML=used?'Expended':'&#10005; Expend'; btn.setAttribute('aria-pressed',used); }
+  btn.innerHTML=_pvExpendLabel(used);
+  btn.setAttribute('aria-pressed',used);
 }
 function renderPlayScore(){
   const st=pvState(_pvListId), keys=Object.keys(_pvCosts);
@@ -3590,11 +3606,16 @@ function _initKwPop(){
   _kwPop.addEventListener('pointerenter',()=>clearTimeout(_kwPopTimer));
   _kwPop.addEventListener('pointerleave',e=>{ if(e.pointerType==='mouse') leave(); });
   // Click or tap a chip pins it open; again, or anywhere else, closes it.
-  document.addEventListener('click',e=>{
-    if(_kwPop.contains(e.target)) return;
+  scr.addEventListener('click',e=>{
     const chip=chipOf(e);
-    if(!chip||(chip===_kwPopFor&&_kwPopPinned)){ closeKwPop(); return; }
+    if(!chip) return;
+    if(chip===_kwPopFor&&_kwPopPinned){ closeKwPop(); return; }
     openKwPop(chip); _kwPopPinned=true;
+  });
+  // pointerdown, not click: Safari on iPad sends no click for a tap on plain
+  // page background.
+  document.addEventListener('pointerdown',e=>{
+    if(_kwPopFor&&!_kwPop.contains(e.target)&&!chipOf(e)) closeKwPop();
   });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeKwPop(); closeCmdPicker(); } });
   scr.addEventListener('scroll',closeKwPop,{passive:true});

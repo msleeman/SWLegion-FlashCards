@@ -79,7 +79,7 @@ def test_kill_points_count_dead_units_with_upgrades(play):
 
 def test_state_survives_reload_and_new_game_clears_it(play):
     play.locator(".pv-unit").nth(1).locator(".pv-dead-btn").click()
-    play.locator(".pv-upg-hit").first.click()
+    play.locator(".pv-expend").first.click()
     play.locator(".pv-hand-card").first.click()
     before = kp(play)
     reopen(play)
@@ -132,6 +132,34 @@ def test_only_expendable_upgrades_get_an_expend_button(play):
     card = play.locator(".pv-upg.expend").first
     card.locator(".pv-expend").click()
     expect(card).to_have_class("pv-upg expend used")
-    expect(card.locator(".pv-expend")).to_have_text("Expended")
+    expect(card.locator(".pv-expend")).to_have_text("Expended · Undo")
     card.locator(".pv-expend").click()
     expect(card).to_have_class("pv-upg expend")
+
+
+def test_tapping_a_card_zooms_and_never_expends(play):
+    for card in (play.locator(".pv-upg.expend img").first, play.locator(".pv-upg:not(.expend) img").first,
+                 play.locator(".pv-card img").first):
+        shown = card.bounding_box()["width"]
+        card.click()
+        expect(play.locator("#img-viewer")).to_be_visible()
+        assert play.locator("#img-viewer-img").bounding_box()["width"] > shown
+        play.locator("#img-viewer").click()
+        expect(play.locator("#img-viewer")).to_be_hidden()
+    assert play.locator(".pv-upg.used").count() == 0
+    # An expended card can still be read.
+    play.locator(".pv-expend").first.click()
+    play.locator(".pv-upg.used img").first.click()
+    expect(play.locator("#img-viewer")).to_be_visible()
+
+
+def test_jump_buttons_scroll_to_each_unit_type(play):
+    jumps = play.locator("#pv-jump button")
+    # Only the ranks in the list, in roster order.
+    expect(jumps).to_contain_text(["Commander", "Corps"])
+    expect(jumps).to_have_count(2)
+    jumps.nth(1).click()
+    play.wait_for_timeout(900)
+    unit = play.locator(".pv-unit[data-rank='2']").first.bounding_box()
+    bar = play.locator(".pv-bar").bounding_box()
+    assert 0 <= unit["y"] - (bar["y"] + bar["height"]) <= 12
