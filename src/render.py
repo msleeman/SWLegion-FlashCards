@@ -216,6 +216,17 @@ def build_upgrade_text_js():
                                                  separators=(',', ':')) + ';'
 
 
+def build_expend_js():
+    """const EXPEND_UPGRADES = {"103.webp":1, ...}; -- upgrades with the expend
+    icon, by Tabletop Admiral art file (data/expend_upgrades.json, committed)."""
+    path = os.path.join(HERE, 'data', 'expend_upgrades.json')
+    data = {}
+    if os.path.exists(path):
+        with open(path, encoding='utf-8') as f:
+            data = {k: 1 for k in json.load(f) if not k.startswith('_')}
+    return 'const EXPEND_UPGRADES = ' + json.dumps(data, separators=(',', ':')) + ';'
+
+
 def build_upgrade_db_js():
     """Return a compact JS const UPGRADE_DB = {...}; mapping 2-char upgrade ID ->
     {n, c, k, i} (name, cost, keywords, card-art filename).
@@ -847,6 +858,7 @@ def build_html(card_data):
     js = js.replace("/*TTA_KEYWORDS_JSON*/", tta_keywords_js)
     js = js.replace("/*COMMANDS_JSON*/", commands_js)
     js = js.replace("/*UPGRADE_TEXT_JSON*/", upgrade_text_js)
+    js = js.replace("/*EXPEND_JSON*/", build_expend_js())
 
     html = html.replace("/*STYLE_CSS*/", css)
     html = html.replace("/*APP_JS*/", js)

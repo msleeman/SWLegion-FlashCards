@@ -622,3 +622,120 @@ html,body{width:100%;height:100%;overflow:hidden;
      multi-page sheet would run to the paper edge on every page in between. */
   @page{margin:.25in}
 }
+
+/* ── PLAY VIEW ────────────────────────────────────────────────────────────── */
+.pv-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;
+  padding:10px 20px;background:#0a0a0f;border-bottom:1px solid rgba(255,255,255,.1)}
+.pv-bar h1{font-size:18px;font-weight:700;color:var(--white);flex:1;min-width:120px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-stat{display:flex;align-items:baseline;gap:7px;font-size:13px;color:var(--white2);white-space:nowrap}
+.pv-stat strong{font-size:18px;color:var(--white);font-variant-numeric:tabular-nums}
+.pv-stat.kp strong{font-size:28px;line-height:1;color:var(--gold)}
+.pv-wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start;
+  max-width:1500px;margin:0 auto;padding:16px 20px 60px}
+#pv-units{display:flex;flex-direction:column;gap:14px;min-width:0}
+.pv-unit{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.1);border-radius:var(--rs);padding:12px 14px 14px}
+.pv-head{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}
+.pv-uname{font-size:17px;font-weight:700;color:var(--white)}
+.pv-cost{margin-left:auto;font-size:14px;color:var(--white2);font-variant-numeric:tabular-nums}
+.pv-dead-btn{font:600 13px/1 inherit;font-family:inherit;min-height:36px;padding:0 14px;border-radius:8px;cursor:pointer;
+  background:rgba(192,57,43,.14);border:1px solid rgba(192,57,43,.7);color:#f4a3a3}
+.pv-dead-btn:hover{background:rgba(192,57,43,.35)}
+.pv-body{display:grid;grid-template-columns:minmax(0,min(420px,48%)) minmax(0,1fr);gap:12px 16px;margin-top:10px;align-items:start}
+.pv-card{grid-row:1/span 2;aspect-ratio:420/295;border-radius:8px;overflow:hidden;background:rgba(0,0,0,.4)}
+.pv-card img{width:100%;height:100%;object-fit:contain;display:block;cursor:zoom-in}
+/* The card's name stands in only when there is no art to show. */
+.pv-artname{display:none}
+.noart>.pv-artname,.noart .pv-upg-hit>.pv-artname{display:flex;height:100%;align-items:center;justify-content:center;
+  text-align:center;padding:10px;font-size:13px;color:var(--white2)}
+.pv-info .ld-kwrow{margin-top:0}
+.pv-info .ld-kwrow+.ld-kwrow{margin-top:10px}
+.pv-info .kw-tag{font-family:inherit;font-size:13.5px;padding:6px 11px}
+.pv-info .ld-kwlbl{width:100%;color:rgba(255,255,255,.5)}
+.pv-upgs{display:flex;flex-wrap:wrap;gap:12px}
+.pv-upg{position:relative;width:176px}
+.pv-upg-hit{position:relative;display:block;width:100%;aspect-ratio:420/601;padding:0;border:0;border-radius:8px;
+  overflow:hidden;background:rgba(0,0,0,.4);cursor:pointer;font-family:inherit}
+.pv-upg-hit img{width:100%;height:100%;object-fit:contain;display:block}
+.pv-upg-cap{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:32px;margin-top:4px;
+  font-size:12.5px;line-height:1.3;color:var(--white2)}
+.pv-zoom{flex:none;width:32px;height:32px;border:0;border-radius:8px;cursor:pointer;
+  background:rgba(255,255,255,.07);color:var(--white);font-size:16px;line-height:1}
+.pv-zoom:hover{background:rgba(255,255,255,.16)}
+.pv-expend{width:100%;min-height:36px;margin-top:4px;border-radius:8px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;
+  background:rgba(46,160,80,.16);border:1px solid rgba(90,200,120,.65);color:#a5e8b8}
+.pv-expend:hover{background:rgba(46,160,80,.32)}
+.pv-upg.used .pv-expend{background:none;border-color:rgba(255,77,61,.6);color:#ff8a7d}
+.pv-upg-cap em{font-style:normal;color:rgba(255,255,255,.45)}
+/* The X: two diagonals corner to corner, over a dimmed card. */
+.pv-upg.used .pv-upg-hit img,.pv-hand.used img{filter:grayscale(1) brightness(.45)}
+.pv-upg.used .pv-upg-hit::after,.pv-hand.used .pv-hand-card::after{content:"";position:absolute;inset:0;
+  background:
+    linear-gradient(to top right,transparent calc(50% - 3px),#ff4d3d calc(50% - 2px),#ff4d3d calc(50% + 2px),transparent calc(50% + 3px)),
+    linear-gradient(to bottom right,transparent calc(50% - 3px),#ff4d3d calc(50% - 2px),#ff4d3d calc(50% + 2px),transparent calc(50% + 3px))}
+.pv-upg.used .pv-upg-cap span{text-decoration:line-through;opacity:.6}
+/* A dead unit folds down to its header so the living ones move up. */
+.pv-unit.dead{background:rgba(192,57,43,.08);border-color:rgba(192,57,43,.35);padding:8px 14px}
+.pv-unit.dead .pv-body{display:none}
+.pv-unit.dead .pv-uname{color:var(--white2);text-decoration:line-through;text-decoration-color:#ff4d3d;text-decoration-thickness:2px}
+.pv-unit.dead .pv-dead-btn{background:none;border-color:rgba(255,255,255,.25);color:var(--white2)}
+.pv-side{position:sticky;top:76px;max-height:calc(100vh - var(--nav-h) - 90px);overflow-y:auto}
+.pv-side-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.pv-side-head h2{font-size:15px;font-weight:700;color:var(--white)}
+.pv-cmd-big{aspect-ratio:726/1039;border-radius:10px;overflow:hidden;background:rgba(0,0,0,.4)}
+.pv-cmd-big img{width:100%;height:100%;object-fit:contain;display:block;cursor:zoom-in}
+.pv-cmd-none{padding:26px 16px;text-align:center;font-size:13px;line-height:1.5;color:var(--white2);
+  border:1px dashed rgba(255,255,255,.2);border-radius:10px}
+#pv-cmd-hand{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.pv-hand-card{position:relative;display:block;width:100%;aspect-ratio:726/1039;padding:0;border:0;border-radius:6px;
+  overflow:hidden;background:rgba(0,0,0,.4);cursor:pointer;font-family:inherit}
+.pv-hand-card.noart>.pv-artname{font-size:10px;padding:3px}
+.pv-hand-card img{width:100%;height:100%;object-fit:cover;display:block}
+.pv-hand.on .pv-hand-card{outline:2px solid var(--gold);outline-offset:2px}
+.pv-hand-x{width:100%;min-height:32px;margin-top:4px;border:0;border-radius:6px;background:rgba(255,255,255,.06);
+  color:var(--white2);cursor:pointer;font-size:13px}
+.pv-hand-x:hover{background:rgba(192,57,43,.35);color:#fff}
+.pv-hand.used .pv-hand-x{color:#ff8a7d}
+#play-screen button:focus-visible,#pv-pick-bg button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(max-width:1000px){
+  .pv-wrap{grid-template-columns:minmax(0,1fr)}
+  .pv-side{position:static;max-height:none;order:-1;display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 14px}
+  .pv-side-head{grid-column:1/-1}
+  #pv-cmd-hand{margin-top:0;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));align-content:start}
+}
+@media(max-width:760px){
+  .pv-bar{padding:8px 12px;gap:6px 14px}
+  .pv-bar h1{flex:1 1 40%;font-size:16px}
+  .pv-bar>.pv-stat{order:1}
+  .pv-wrap{padding:12px 12px 50px}
+  .pv-body{grid-template-columns:minmax(0,1fr)}
+  .pv-card{grid-row:auto}
+  .pv-upgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pv-upg{width:auto}
+}
+/* Command card picker */
+#pv-pick-bg{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+  padding:20px;background:rgba(0,0,0,.75)}
+#pv-pick-bg.on{display:flex}
+.pv-pick-box{display:flex;flex-direction:column;width:100%;max-width:900px;max-height:90vh;padding:16px;
+  background:#12121a;border:1px solid rgba(255,255,255,.15);border-radius:var(--rs)}
+.pv-pick-top{display:flex;gap:10px;margin-bottom:12px}
+.pv-pick-top input{flex:1;min-width:0}
+#pv-pick-grid{overflow-y:auto;grid-auto-rows:max-content}
+.pv-pick{font-family:inherit;text-align:left;padding:0;color:inherit}
+.pv-pick.on{border-color:var(--gold);background:rgba(245,197,24,.12)}
+.pv-pick:disabled{cursor:default}
+/* Keyword popover */
+#kw-pop{position:fixed;z-index:80;display:none;width:min(400px,calc(100vw - 16px));max-height:min(60vh,520px);
+  overflow-y:auto;overscroll-behavior:contain;padding:12px 14px;background:#1a1a24;border:1px solid rgba(255,255,255,.22);
+  border-radius:var(--rs);box-shadow:0 10px 30px rgba(0,0,0,.6);color:var(--white);font-size:14px;line-height:1.5}
+#kw-pop.on{display:block}
+.kwp-name{font-weight:700;color:var(--gold);font-size:15px}
+.kwp-from{font-size:12px;color:var(--white2)}
+.kwp-sum{margin-top:6px}
+.kwp-more{margin-top:10px;min-height:34px;padding:0 12px;border-radius:8px;border:1px solid rgba(255,255,255,.25);
+  background:rgba(255,255,255,.07);color:var(--white);font:inherit;font-size:13px;cursor:pointer}
+.kwp-more:hover{background:rgba(255,255,255,.15)}
+.kwp-rule{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.15);white-space:pre-line}
+.kwp-src{margin-top:8px;font-size:11.5px;color:rgba(255,255,255,.5)}
+@media print{ #kw-pop,#pv-pick-bg{display:none!important} }

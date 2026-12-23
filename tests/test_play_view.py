@@ -1,0 +1,137 @@
+"""Browser tests for the play view: state you can mark, keyword popovers and
+the command card. Uses a list imported through the real Tabletop Admiral JSON path."""
+import json
+
+import pytest
+from playwright.sync_api import expect
+
+ARMY = {
+    "listname": "Play Test", "points": 1000, "armyFaction": "mercenary",
+    "commandCards": ["Ambush", "Push", "Assault"],
+    "units": [
+        {"name": "Bo-Katan Kryze Savior of Mandalore", "upgrades": ["Jetpack Rockets"]},
+        {"name": "Mandalorian Warriors", "upgrades": ["Concussion Grenades"]},
+        {"name": "Mandalorian Warriors", "upgrades": ["Concussion Grenades"]},
+        {"name": "The Armorer Forging the Future", "upgrades": ["Smoke Grenades"]},
+    ],
+}
+
+
+def open_play(page, page_url, army):
+    page.goto(page_url)
+    page.evaluate("() => localStorage.setItem('swlegion_data_owner','guest')")
+    page.click("text=Play as Guest")
+    page.wait_for_selector("#lists-screen.on", timeout=8000)
+    page.fill("#list-url-input", json.dumps(army))
+    page.click("#list-create-panel >> text=Parse")
+    page.click("#list-parse-result >> text=Save List")
+    page.wait_for_selector("#list-screen.on")
+    page.click("#ld-play")
+    page.wait_for_selector("#play-screen.on")
+
+
+@pytest.fixture()
+def play(page, page_url):
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    open_play(page, page_url, ARMY)
+    yield page
+    assert errors == []
+
+
+def reopen(page):
+    page.reload()
+    page.click("text=Play as Guest")
+    page.wait_for_selector("#lists-screen.on", timeout=8000)
+    page.click(".lcard >> text=Resume game")
+    page.wait_for_selector("#play-screen.on")
+
+
+def kp(page):
+    return int(page.inner_text("#pv-kp"))
+
+
+def cost(unit):
+    return int(unit.locator(".pv-cost").inner_text().split()[0])
+
+
+def test_every_copy_is_its_own_unit_with_card_and_keywords(play):
+    units = play.locator(".pv-unit")
+    assert units.count() == 4
+    for i in range(4):
+        assert units.nth(i).locator(".pv-card img").count() == 1
+        assert units.nth(i).locator("[data-kw]").count() > 0
+        assert units.nth(i).locator(".pv-upg").count() == 1
+    assert play.locator("#play-screen .pw-table").count() == 0
+
+
+def test_kill_points_count_dead_units_with_upgrades(play):
+    a, b = play.locator(".pv-unit").nth(0), play.locator(".pv-unit").nth(1)
+    ca, cb = cost(a), cost(b)
+    a.locator(".pv-dead-btn").click()
+    assert kp(play) == ca
+    b.locator(".pv-dead-btn").click()
+    assert kp(play) == ca + cb
+    expect(play.locator("#pv-alive")).to_have_text("2 of 4")
+    a.locator(".pv-dead-btn").click()
+    assert kp(play) == cb
+
+
+def test_state_survives_reload_and_new_game_clears_it(play):
+    play.locator(".pv-unit").nth(1).locator(".pv-dead-btn").click()
+    play.locator(".pv-upg-hit").first.click()
+    play.locator(".pv-hand-card").first.click()
+    before = kp(play)
+    reopen(play)
+    assert kp(play) == before > 0
+    assert play.locator(".pv-upg.used").count() == 1
+    assert play.locator(".pv-cmd-big").count() == 1
+    play.on("dialog", lambda d: d.accept())
+    play.click("text=New game")
+    assert kp(play) == 0
+    assert play.locator(".pv-upg.used, .pv-unit.dead, .pv-cmd-big").count() == 0
+    assert play.locator(".pv-hand").count() == 3
+
+
+def test_hover_shows_summary_then_official_rule_on_click(play):
+    chip = play.locator("#pv-units [data-kw]", has_text="Charge").first
+    chip.hover()
+    pop = play.locator("#kw-pop")
+    expect(pop).to_be_visible()
+    expect(pop.locator(".kwp-sum")).to_be_visible()
+    expect(pop.locator(".kwp-rule")).to_have_count(0)
+    # Moving onto the popover must not close it.
+    pop.locator(".kwp-more").click()
+    expect(pop.locator(".kwp-rule")).to_be_visible()
+    play.keyboard.press("Escape")
+    expect(pop).to_be_hidden()
+
+
+def test_hover_popover_closes_when_mouse_leaves(play):
+    play.locator("#pv-units [data-kw]").first.hover()
+    expect(play.locator("#kw-pop")).to_be_visible()
+    play.mouse.move(5, 5)
+    expect(play.locator("#kw-pop")).to_be_hidden()
+
+
+def test_command_card_picked_from_the_full_set(play):
+    play.click("text=+ Add cards")
+    play.locator(".pv-pick", has_text="We Are Mandalorians").click()
+    play.click("#pv-pick-bg >> text=Done")
+    expect(play.locator(".pv-hand")).to_have_count(4)
+    play.locator(".pv-hand-card[title='We Are Mandalorians']").click()
+    expect(play.locator(".pv-cmd-big img")).to_have_attribute("alt", "We Are Mandalorians")
+    play.locator(".pv-hand-x").first.click()
+    expect(play.locator(".pv-hand.used")).to_have_count(1)
+
+
+def test_only_expendable_upgrades_get_an_expend_button(play):
+    """Jetpack Rockets and Smoke Grenades carry the X icon; Concussion Grenades don't."""
+    names = play.locator(".pv-upg.expend .pv-upg-cap span").all_inner_texts()
+    assert sorted(n.rsplit(" ", 1)[0] for n in names) == ["Jetpack Rockets", "Smoke Grenades"]
+    card = play.locator(".pv-upg.expend").first
+    card.locator(".pv-expend").click()
+    expect(card).to_have_class("pv-upg expend used")
+    expect(card.locator(".pv-expend")).to_have_text("Expended")
+    card.locator(".pv-expend").click()
+    expect(card).to_have_class("pv-upg expend")

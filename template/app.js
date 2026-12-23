@@ -169,14 +169,16 @@ function clrStatus(){ clearTimeout(_st); const el=document.getElementById('fs-st
 
 function showScreen(id){
   document.querySelectorAll('.screen').forEach(el=>el.classList.remove('on'));
+  closeKwPop();
   document.getElementById(id).classList.add('on');
-  // A list's own page sits under the Lists tab.
-  const tab=id==='list-screen'?'lists-screen':id;
+  // A list's own page and its play view sit under the Lists tab.
+  const tab=(id==='list-screen'||id==='play-screen')?'lists-screen':id;
   document.querySelectorAll('#app-nav .nav-tab').forEach(b=>
     b.classList.toggle('active',b.dataset.screen===tab));
   if(id==='catalog-screen') renderCatalog();
   if(id==='lists-screen'){ renderSavedLists(); }
   if(id==='list-screen') renderListDetail();
+  if(id==='play-screen') renderPlay();
   if(id==='commands-screen') initCommands();
 }
 
@@ -1249,6 +1251,7 @@ function modAddToList(listId){
 // ─── UPGRADE CARD TEXT (OCR of the card art, see ocr_upgrades.py) ────────────
 // Keyed "name|cost": {t: rules text, w: weapon bar, m: miniatures added}.
 /*UPGRADE_TEXT_JSON*/
+/*EXPEND_JSON*/
 
 const UNIT_STATS={
   "at":{"sp":2,"w":20,"cg":null,"dd":"r","ds":false,"as":"c"},
@@ -2258,6 +2261,7 @@ function renderSavedLists(){
       </div>
       <div class="lcard-acts" onclick="event.stopPropagation()">
         <button class="lcard-btn primary" onclick="studyList('${lst.id}','learn')" title="Flashcards for this list's keywords">&#9654; Study</button>
+        <button class="lcard-btn primary" onclick="openPlay('${lst.id}')" title="Unit cards and keywords on screen, with dead units and used cards marked off">${pvInProgress(lst.id)?'Resume game':'Play'}</button>
         <button class="lcard-btn" onclick="printListUnits('${lst.id}')" title="Print unit cards with their keywords">&#128444; By unit</button>
         <button class="lcard-btn" onclick="printListKeywords('${lst.id}')" title="Print every keyword in the list">&#128438; Keywords</button>
       </div>
@@ -2328,6 +2332,7 @@ function renderListDetail(){
     list.createdAt?`<span>Saved ${escHtml(new Date(list.createdAt).toLocaleDateString())}</span>`:''];
   document.getElementById('ld-meta').innerHTML=metaBits.filter(Boolean).join('');
   document.getElementById('ld-progress').innerHTML=progressBar(listLearnProgress(list));
+  document.getElementById('ld-play').textContent=pvInProgress(list.id)?'Resume game':'Play';
   const hero=document.getElementById('ld-hero');
   const lead=units.find(u=>savedUnitArt(u));
   hero.style.setProperty('--hero-img',lead?`url("${savedUnitArt(lead)}")`:'none');
@@ -2533,6 +2538,7 @@ function deleteList(listId){
   if(!lst) return false;
   if(!confirm(`Delete "${lst.name}"? This can't be undone.`)) return false;
   saveLists(loadLists().filter(l=>l.id!==listId));
+  pvSave(listId,null);
   if(activeListId===listId) setListFilter(null);
   if(_lmListId===listId) document.getElementById('list-modal-bg').classList.remove('on');
   renderSavedLists();
@@ -3255,6 +3261,346 @@ function printListUnits(listId){
     <p class="pk-footer">SW Legion Keywords App: ${new Date().toLocaleDateString()}</p>`;
   whenImagesReady(pane).then(()=>window.print());
 }
+
+// ─── PLAY VIEW ───────────────────────────────────────────────────────────────
+// The print-by-unit sheet as a live page: every unit's card, upgrade cards and
+// keywords, with state you can mark. Not a turn tracker -- it only remembers
+// which units are dead, which cards are used up, and the command card in play.
+//
+// State is per list and per device, kept out of the list records (like
+// swlegion_list_opened) so tapping during a game doesn't trigger a cloud sync:
+//   swlegion_play = {listId: {dead:{unitKey:1}, used:{cardKey:1},
+//                             cmds:[names], cmdUsed:{name:1}, cmd:name}}
+// unitKey is "<index in list.units>-<copy>", so each copy of a 3x unit is its own.
+let _pvListId=null;
+let _pvKws=[];    // keyword groups behind the chips on screen, by data-kw
+let _pvCosts={};  // unitKey -> points
+
+function _pvAll(){
+  try{ return JSON.parse(localStorage.getItem('swlegion_play')||'{}')||{}; }
+  catch(e){ return {}; }
+}
+function pvState(listId){
+  const st=_pvAll()[listId]||{};
+  return {dead:{}, used:{}, cmds:[], cmdUsed:{}, cmd:'', ...st};
+}
+function pvSave(listId, st){
+  const all=_pvAll();
+  if(st) all[listId]=st; else delete all[listId];
+  try{ localStorage.setItem('swlegion_play',JSON.stringify(all)); }catch(e){}
+}
+function pvInProgress(listId){
+  const st=pvState(listId);
+  return !!(st.cmd||[st.dead,st.used,st.cmdUsed].some(o=>Object.keys(o).length));
+}
+
+function openPlay(listId){
+  if(!getListById(listId)) return;
+  _pvListId=listId;
+  _markListOpened(listId);
+  showScreen('play-screen');
+  document.getElementById('play-screen').scrollTop=0;
+}
+
+function savedUpgradeCost(up){
+  const t=ttaUpgradeOf(up);
+  return t&&t.c!==undefined?t.c:(up.c||0);
+}
+// Points one copy of a saved unit is worth: unit card + its upgrades, at
+// current Tabletop Admiral points (the same sum the by-unit sheet prints).
+function savedUnitCost(u, upgCards){
+  const t=ttaUnitFor(u);
+  return (t&&t.c!==undefined?t.c:(u.cost||0))
+    +upgCards.reduce((n,up)=>n+savedUpgradeCost(up),0);
+}
+
+function renderPlay(){
+  const list=getListById(_pvListId);
+  if(!list){ showScreen('lists-screen'); return; }
+  const st=pvState(list.id);
+  _pvKws=[]; _pvCosts={};
+  document.getElementById('pv-name').textContent=list.name;
+
+  // Keywords taken off the list in the Edit tab stay off here too.
+  const active=(list.keywords&&list.keywords.length)?list.keywords.map(kwParse):null;
+  const all=list.units||[];
+  const html=sortUnitsByRank(all).map(u=>{
+    const upgCards=u.upgradeCards&&u.upgradeCards.length
+      ? u.upgradeCards : (u.upgrades||[]).map(n=>({n,c:0,i:''}));
+    const removed=new Set(active?(u.kws||[]).map(kwParse)
+      .filter(e=>!active.some(a=>kwSame(a,e))).map(e=>e.key):[]);
+    const srcs=unitKeywordSources(u,removed);
+    const chip=g=>`<button type="button" class="kw-tag ld-kw ld-kw-${escHtml(g.card&&g.card.type||'')}`+
+      `${g.card?'':' nocard'}" data-kw="${_pvKws.push(g)-1}">${escHtml(kwDisplay(g))}</button>`;
+    const kwRow=(lbl,gs)=>gs.length
+      ? `<div class="ld-kwrow"><span class="ld-kwlbl">${lbl}</span>${gs.map(chip).join('')}</div>` : '';
+    const kws=kwRow('Unit',srcs.unit)+kwRow('Upgrades',srcs.upgrades);
+    const art=savedUnitArt(u);
+    const cost=savedUnitCost(u,upgCards);
+    const copies=u.count||1;
+    return Array.from({length:copies},(_,i)=>{
+      const key=all.indexOf(u)+'-'+i;
+      _pvCosts[key]=cost;
+      const dead=!!st.dead[key];
+      const label=u.name+(copies>1?' #'+(i+1):'');
+      const upgs=upgCards.map((up,j)=>_pvUpgrade(up,`${key}-${j}`,st)).join('');
+      return `<section class="pv-unit${dead?' dead':''}" data-unit="${key}">
+        <div class="pv-head">
+          <span class="pv-uname">${escHtml(label)}</span>
+          ${u.title?`<span class="ld-unit-title">${escHtml(u.title)}</span>`:''}
+          ${u.rank?`<span class="ld-rank">${escHtml(u.rank)}</span>`:''}
+          <span class="pv-cost">${cost} pts</span>
+          <button type="button" class="pv-dead-btn" aria-label="Mark ${escHtml(label)} dead" aria-pressed="${dead}"
+            onclick="pvToggleDead('${key}')">${dead?'Undo':'&#10005; Dead'}</button>
+        </div>
+        <div class="pv-body">
+          <div class="pv-card">${art
+            ? `<img src="${art}" alt="${escHtml(u.name)} card" onclick="openImgViewer(this.src,this.alt)"
+                 onerror="this.parentNode.classList.add('noart');this.remove()">`:''}
+            <span class="pv-artname">${escHtml(u.name)}</span></div>
+          <div class="pv-info">
+            ${kws||'<div class="ld-kwrow"><span class="ld-kwlbl">No keywords</span></div>'}
+          </div>
+          ${upgs?`<div class="pv-upgs">${upgs}</div>`:''}
+        </div>
+      </section>`;
+    }).join('');
+  }).join('');
+  document.getElementById('pv-units').innerHTML=html
+    ||`<div class="lists-empty">This list was saved before unit details were kept.
+        Re-import it to play with it here.</div>`;
+  renderPlayScore();
+  renderPlayCommands();
+}
+
+// One upgrade card. Tapping it crosses it off. Cards with the expend icon also
+// get a labelled button, so the once-per-game ones stand out from the rest.
+function _pvUpgrade(up, key, st){
+  const src=savedUpgradeArt(up);
+  const cost=savedUpgradeCost(up);
+  const used=!!st.used[key];
+  const tta=ttaUpgradeOf(up);
+  const expend=!!(tta&&tta.a&&EXPEND_UPGRADES[tta.a]);
+  return `<div class="pv-upg${expend?' expend':''}${used?' used':''}${src?'':' noart'}" data-upg="${key}">
+    <button type="button" class="pv-upg-hit" aria-pressed="${used}" aria-label="Cross off ${escHtml(up.n)}"
+      title="Tap to cross off" onclick="pvToggleUsed('${key}')">
+      ${src?`<img src="${src}" alt="" onerror="this.closest('.pv-upg').classList.add('noart');this.remove()">`:''}
+      <span class="pv-artname">${escHtml(up.n)}</span></button>
+    <div class="pv-upg-cap"><span>${escHtml(up.n)}${cost?` <em>${cost}</em>`:''}</span>
+      ${src?`<button type="button" class="pv-zoom" aria-label="Enlarge ${escHtml(up.n)}" title="Enlarge"
+        onclick="openImgViewer(${escHtml(JSON.stringify(src))},${escHtml(JSON.stringify(up.n))})">&#10530;</button>`:''}</div>
+    ${expend?`<button type="button" class="pv-expend" aria-pressed="${used}" aria-label="Expend ${escHtml(up.n)}"
+      onclick="pvToggleUsed('${key}')">${used?'Expended':'&#10005; Expend'}</button>`:''}
+  </div>`;
+}
+
+function _pvFlip(map, key){ if(map[key]) delete map[key]; else map[key]=1; return !!map[key]; }
+
+function pvToggleDead(key){
+  const st=pvState(_pvListId), dead=_pvFlip(st.dead,key);
+  pvSave(_pvListId,st);
+  const el=document.querySelector(`#pv-units [data-unit="${key}"]`);
+  el.classList.toggle('dead',dead);
+  const btn=el.querySelector('.pv-dead-btn');
+  btn.innerHTML=dead?'Undo':'&#10005; Dead';
+  btn.setAttribute('aria-pressed',dead);
+  renderPlayScore();
+}
+function pvToggleUsed(key){
+  const st=pvState(_pvListId), used=_pvFlip(st.used,key);
+  pvSave(_pvListId,st);
+  const el=document.querySelector(`#pv-units [data-upg="${key}"]`);
+  el.classList.toggle('used',used);
+  el.querySelector('.pv-upg-hit').setAttribute('aria-pressed',used);
+  const btn=el.querySelector('.pv-expend');
+  if(btn){ btn.innerHTML=used?'Expended':'&#10005; Expend'; btn.setAttribute('aria-pressed',used); }
+}
+function renderPlayScore(){
+  const st=pvState(_pvListId), keys=Object.keys(_pvCosts);
+  const sum=ks=>ks.reduce((n,k)=>n+_pvCosts[k],0);
+  const dead=keys.filter(k=>st.dead[k]);
+  document.getElementById('pv-kp').textContent=sum(dead);
+  document.getElementById('pv-kp-total').textContent='of '+sum(keys);
+  document.getElementById('pv-alive').textContent=`${keys.length-dead.length} of ${keys.length}`;
+}
+function pvReset(){
+  if(!confirm('Start a new game? This clears the dead units, crossed-off cards and the command card in play.')) return;
+  // The command hand is part of the list, not of one game, so it stays.
+  pvSave(_pvListId,{cmds:pvState(_pvListId).cmds});
+  renderPlay();
+}
+
+// ── Command cards ──
+// The hand is the list's own command cards (Tabletop Admiral JSON imports have
+// them) plus any picked here, since list links don't carry them.
+function _cmdKey(s){ return String(s||'').toLowerCase().replace(/[‘’]/g,"'").replace(/\s+/g,' ').trim(); }
+function findCommand(name){ return COMMANDS.find(c=>_cmdKey(c.n)===_cmdKey(name))||null; }
+function pvHand(list, st){
+  const seen=new Set();
+  return [...(list.commandCards||[]),...st.cmds].map(String)
+    .filter(n=>{ const k=_cmdKey(n); return !seen.has(k)&&seen.add(k); })
+    .map(n=>({n,c:findCommand(n)}))
+    .sort((a,b)=>((a.c&&a.c.p)||0)-((b.c&&b.c.p)||0)||a.n.localeCompare(b.n));
+}
+function _cmdImg(c, attrs){
+  return c&&c.i?`<img src="images/commands/${encodeURIComponent(c.i)}" ${attrs||'alt=""'}
+    onerror="this.parentNode.classList.add('noart');this.remove()">`:'';
+}
+function renderPlayCommands(){
+  const list=getListById(_pvListId), st=pvState(_pvListId);
+  const hand=pvHand(list,st);
+  const cur=hand.find(h=>h.n===st.cmd);
+  document.getElementById('pv-cmd-now').innerHTML=cur
+    ? `<div class="pv-cmd-big${cur.c&&cur.c.i?'':' noart'}">${_cmdImg(cur.c,
+        `alt="${escHtml(cur.n)}" onclick="openImgViewer(this.src,this.alt)"`)}
+        <span class="pv-artname">${escHtml(cur.n)}</span></div>`
+    : `<div class="pv-cmd-none">${hand.length?'Tap a card below to put it in play.'
+        :'Add your command cards to pick one.'}</div>`;
+  document.getElementById('pv-cmd-hand').innerHTML=hand.map((h,i)=>{
+    const used=!!st.cmdUsed[h.n], on=h.n===st.cmd;
+    return `<div class="pv-hand${used?' used':''}${on?' on':''}">
+      <button type="button" class="pv-hand-card${h.c&&h.c.i?'':' noart'}" aria-pressed="${on}"
+        title="${escHtml(h.n)}" onclick="pvPlayCmd(${i})">${_cmdImg(h.c)}
+        <span class="pv-artname">${escHtml(h.n)}</span></button>
+      <button type="button" class="pv-hand-x" aria-pressed="${used}" title="Cross off"
+        aria-label="Cross off ${escHtml(h.n)}" onclick="pvUseCmd(${i})">&#10005;</button>
+    </div>`;
+  }).join('');
+}
+function _pvHandName(i){
+  return pvHand(getListById(_pvListId),pvState(_pvListId))[i].n;
+}
+// Tap a card to put it in play; tap it again to clear it.
+function pvPlayCmd(i){
+  const st=pvState(_pvListId), n=_pvHandName(i);
+  st.cmd=st.cmd===n?'':n;
+  pvSave(_pvListId,st); renderPlayCommands();
+}
+function pvUseCmd(i){
+  const st=pvState(_pvListId);
+  _pvFlip(st.cmdUsed,_pvHandName(i));
+  pvSave(_pvListId,st); renderPlayCommands();
+}
+
+function openCmdPicker(){
+  document.getElementById('pv-pick-q').value='';
+  renderCmdPicker();
+  document.getElementById('pv-pick-bg').classList.add('on');
+}
+function closeCmdPicker(e){
+  if(e&&e.target.id!=='pv-pick-bg') return;
+  document.getElementById('pv-pick-bg').classList.remove('on');
+}
+// Without a search: the cards this list can take (generic, its faction's, its
+// commanders'). A search looks through every command card.
+function renderCmdPicker(){
+  const list=getListById(_pvListId), st=pvState(_pvListId);
+  const q=_cmdKey(document.getElementById('pv-pick-q').value);
+  const names=new Set((list.units||[]).map(u=>_cmdKey(u.name)));
+  // Tabletop Admiral files the Mandalorian units under Mercenary, while their
+  // command cards say Mandalorians.
+  const side=f=>_normFaction(f).replace('mandalorian','mercenary');
+  const fits=c=>c.c?c.c.split('/').some(p=>names.has(_cmdKey(p)))
+    :(!c.f||side(c.f)===side(list.faction));
+  const fromList=new Set((list.commandCards||[]).map(_cmdKey));
+  const added=new Set(st.cmds.map(_cmdKey));
+  const rank=c=>c.c?0:c.f?1:2;   // commanders' own, faction, generic
+  const hits=COMMANDS.filter(c=>q?_cmdKey(c.n+' '+(c.c||'')).includes(q):fits(c))
+    .sort((a,b)=>rank(a)-rank(b)||(a.p||0)-(b.p||0)||a.n.localeCompare(b.n));
+  document.getElementById('pv-pick-grid').innerHTML=hits.map(c=>{
+    const k=_cmdKey(c.n), own=fromList.has(k), on=own||added.has(k);
+    return `<button type="button" class="cmd-card pv-pick${on?' on':''}" aria-pressed="${on}"${own?' disabled':''}
+        onclick="pvPickCmd(${COMMANDS.indexOf(c)})">
+      <div class="cmd-thumb">${c.i?`<img loading="lazy" src="images/commands/${encodeURIComponent(c.i)}" alt="">`:''}
+        <span class="cmd-pip">${c.p?'●'.repeat(c.p):'—'}</span></div>
+      <div class="cmd-lbl"><div class="cmd-name">${escHtml(c.n)}</div>
+        <div class="cmd-sub">${own?'In your list':on?'In your hand':escHtml(c.c||CMD_FACTION_LABELS[c.f||'']||'Generic')}</div></div>
+    </button>`;
+  }).join('')||'<div class="cat-count">No command cards match.</div>';
+}
+function pvPickCmd(idx){
+  const n=COMMANDS[idx].n, st=pvState(_pvListId);
+  if(st.cmds.includes(n)){
+    st.cmds=st.cmds.filter(x=>x!==n);
+    delete st.cmdUsed[n];
+    if(st.cmd===n) st.cmd='';
+  } else st.cmds.push(n);
+  pvSave(_pvListId,st);
+  renderCmdPicker(); renderPlayCommands();
+}
+
+// ── Keyword popover ──
+// Hover (or tap) a chip for our summary; its button opens the official rule.
+let _kwPop=null, _kwPopFor=null, _kwPopPinned=false, _kwPopTimer=null;
+function closeKwPop(){
+  clearTimeout(_kwPopTimer);
+  if(_kwPop) _kwPop.classList.remove('on');
+  _kwPopFor=null; _kwPopPinned=false;
+}
+function _placeKwPop(){
+  const r=_kwPopFor.getBoundingClientRect(), p=_kwPop.getBoundingClientRect();
+  const x=Math.min(Math.max(8,r.left),innerWidth-p.width-8);
+  // Below the chip, or above it when that side has more room.
+  const below=innerHeight-r.bottom-14, above=r.top-14;
+  const up=p.height>below&&above>below;
+  _kwPop.style.left=x+'px';
+  _kwPop.style.top=Math.max(8,Math.min(up?r.top-6-p.height:r.bottom+6,innerHeight-p.height-8))+'px';
+}
+function openKwPop(chip){
+  clearTimeout(_kwPopTimer);
+  if(_kwPopFor===chip) return;
+  const g=_pvKws[+chip.dataset.kw], card=g.card;
+  _kwPopFor=chip; _kwPopPinned=false;
+  let sum=card?(card.summary||''):'';
+  if(g.value!==null) sum=sum.replace(/\bX\b/g,String(g.value));
+  const rule=card?(card.definition||''):'';
+  const ruleHtml=`<div class="kwp-rule">${escHtml(rule)}<div class="kwp-src">${card?escHtml(cardSource(card)):''}</div></div>`;
+  _kwPop.innerHTML=`<div class="kwp-name">${escHtml(kwDisplay(g))}</div>
+    ${g.label?`<div class="kwp-from">${escHtml(g.label)}</div>`:''}
+    ${sum?`<div class="kwp-sum">${escHtml(sum)}</div>`:''}
+    ${!rule?(sum?'':'<div class="kwp-sum">No rules text for this keyword.</div>')
+      :sum?`<button type="button" class="kwp-more" aria-expanded="false">Official rule</button>`
+      :ruleHtml}`;
+  const more=_kwPop.querySelector('.kwp-more');
+  if(more) more.onclick=e=>{
+    e.stopPropagation();
+    _kwPopPinned=true;   // being read: don't vanish if the mouse drifts off
+    more.outerHTML=ruleHtml;
+    _placeKwPop();
+  };
+  _kwPop.scrollTop=0;
+  _kwPop.classList.add('on');
+  _placeKwPop();
+}
+function _initKwPop(){
+  _kwPop=document.createElement('div');
+  _kwPop.id='kw-pop'; _kwPop.setAttribute('role','dialog'); _kwPop.setAttribute('aria-label','Keyword');
+  document.body.appendChild(_kwPop);
+  const scr=document.getElementById('play-screen');
+  const chipOf=e=>e.target.closest&&e.target.closest('#play-screen [data-kw]');
+  const leave=()=>{ clearTimeout(_kwPopTimer); if(!_kwPopPinned) _kwPopTimer=setTimeout(closeKwPop,250); };
+  scr.addEventListener('pointerover',e=>{
+    if(e.pointerType!=='mouse') return;   // touch opens on tap, below
+    const chip=chipOf(e);
+    if(!chip||_kwPopPinned) return;
+    clearTimeout(_kwPopTimer);
+    if(chip!==_kwPopFor) _kwPopTimer=setTimeout(()=>openKwPop(chip),120);
+  });
+  scr.addEventListener('pointerout',e=>{ if(e.pointerType==='mouse'&&chipOf(e)) leave(); });
+  _kwPop.addEventListener('pointerenter',()=>clearTimeout(_kwPopTimer));
+  _kwPop.addEventListener('pointerleave',e=>{ if(e.pointerType==='mouse') leave(); });
+  // Click or tap a chip pins it open; again, or anywhere else, closes it.
+  document.addEventListener('click',e=>{
+    if(_kwPop.contains(e.target)) return;
+    const chip=chipOf(e);
+    if(!chip||(chip===_kwPopFor&&_kwPopPinned)){ closeKwPop(); return; }
+    openKwPop(chip); _kwPopPinned=true;
+  });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeKwPop(); closeCmdPicker(); } });
+  scr.addEventListener('scroll',closeKwPop,{passive:true});
+  addEventListener('resize',closeKwPop);
+}
+_initKwPop();
 
 // ─── COMMAND CARD BROWSER ────────────────────────────────────────────────────
 // COMMANDS is every Command Card across all factions. Roster + art come from

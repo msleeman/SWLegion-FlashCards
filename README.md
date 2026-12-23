@@ -55,6 +55,7 @@ SWLegion-FlashCards/
 │
 ├── data/                         # Canonical input data (committed)
 │   ├── unit_db.json              # Unit data extracted from LegionHQ2
+│   ├── expend_upgrades.json      # Upgrades with the expend (X) icon, for the play view
 │   └── unit_keyword_mappings.json # Maps unit keyword strings → canonical card names
 │
 ├── dist/                         # BUILD OUTPUT — open dist/index.html in browser

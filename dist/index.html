@@ -628,6 +628,123 @@ html,body{width:100%;height:100%;overflow:hidden;
      multi-page sheet would run to the paper edge on every page in between. */
   @page{margin:.25in}
 }
+
+/* ── PLAY VIEW ────────────────────────────────────────────────────────────── */
+.pv-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;
+  padding:10px 20px;background:#0a0a0f;border-bottom:1px solid rgba(255,255,255,.1)}
+.pv-bar h1{font-size:18px;font-weight:700;color:var(--white);flex:1;min-width:120px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-stat{display:flex;align-items:baseline;gap:7px;font-size:13px;color:var(--white2);white-space:nowrap}
+.pv-stat strong{font-size:18px;color:var(--white);font-variant-numeric:tabular-nums}
+.pv-stat.kp strong{font-size:28px;line-height:1;color:var(--gold)}
+.pv-wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start;
+  max-width:1500px;margin:0 auto;padding:16px 20px 60px}
+#pv-units{display:flex;flex-direction:column;gap:14px;min-width:0}
+.pv-unit{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.1);border-radius:var(--rs);padding:12px 14px 14px}
+.pv-head{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}
+.pv-uname{font-size:17px;font-weight:700;color:var(--white)}
+.pv-cost{margin-left:auto;font-size:14px;color:var(--white2);font-variant-numeric:tabular-nums}
+.pv-dead-btn{font:600 13px/1 inherit;font-family:inherit;min-height:36px;padding:0 14px;border-radius:8px;cursor:pointer;
+  background:rgba(192,57,43,.14);border:1px solid rgba(192,57,43,.7);color:#f4a3a3}
+.pv-dead-btn:hover{background:rgba(192,57,43,.35)}
+.pv-body{display:grid;grid-template-columns:minmax(0,min(420px,48%)) minmax(0,1fr);gap:12px 16px;margin-top:10px;align-items:start}
+.pv-card{grid-row:1/span 2;aspect-ratio:420/295;border-radius:8px;overflow:hidden;background:rgba(0,0,0,.4)}
+.pv-card img{width:100%;height:100%;object-fit:contain;display:block;cursor:zoom-in}
+/* The card's name stands in only when there is no art to show. */
+.pv-artname{display:none}
+.noart>.pv-artname,.noart .pv-upg-hit>.pv-artname{display:flex;height:100%;align-items:center;justify-content:center;
+  text-align:center;padding:10px;font-size:13px;color:var(--white2)}
+.pv-info .ld-kwrow{margin-top:0}
+.pv-info .ld-kwrow+.ld-kwrow{margin-top:10px}
+.pv-info .kw-tag{font-family:inherit;font-size:13.5px;padding:6px 11px}
+.pv-info .ld-kwlbl{width:100%;color:rgba(255,255,255,.5)}
+.pv-upgs{display:flex;flex-wrap:wrap;gap:12px}
+.pv-upg{position:relative;width:176px}
+.pv-upg-hit{position:relative;display:block;width:100%;aspect-ratio:420/601;padding:0;border:0;border-radius:8px;
+  overflow:hidden;background:rgba(0,0,0,.4);cursor:pointer;font-family:inherit}
+.pv-upg-hit img{width:100%;height:100%;object-fit:contain;display:block}
+.pv-upg-cap{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:32px;margin-top:4px;
+  font-size:12.5px;line-height:1.3;color:var(--white2)}
+.pv-zoom{flex:none;width:32px;height:32px;border:0;border-radius:8px;cursor:pointer;
+  background:rgba(255,255,255,.07);color:var(--white);font-size:16px;line-height:1}
+.pv-zoom:hover{background:rgba(255,255,255,.16)}
+.pv-expend{width:100%;min-height:36px;margin-top:4px;border-radius:8px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;
+  background:rgba(46,160,80,.16);border:1px solid rgba(90,200,120,.65);color:#a5e8b8}
+.pv-expend:hover{background:rgba(46,160,80,.32)}
+.pv-upg.used .pv-expend{background:none;border-color:rgba(255,77,61,.6);color:#ff8a7d}
+.pv-upg-cap em{font-style:normal;color:rgba(255,255,255,.45)}
+/* The X: two diagonals corner to corner, over a dimmed card. */
+.pv-upg.used .pv-upg-hit img,.pv-hand.used img{filter:grayscale(1) brightness(.45)}
+.pv-upg.used .pv-upg-hit::after,.pv-hand.used .pv-hand-card::after{content:"";position:absolute;inset:0;
+  background:
+    linear-gradient(to top right,transparent calc(50% - 3px),#ff4d3d calc(50% - 2px),#ff4d3d calc(50% + 2px),transparent calc(50% + 3px)),
+    linear-gradient(to bottom right,transparent calc(50% - 3px),#ff4d3d calc(50% - 2px),#ff4d3d calc(50% + 2px),transparent calc(50% + 3px))}
+.pv-upg.used .pv-upg-cap span{text-decoration:line-through;opacity:.6}
+/* A dead unit folds down to its header so the living ones move up. */
+.pv-unit.dead{background:rgba(192,57,43,.08);border-color:rgba(192,57,43,.35);padding:8px 14px}
+.pv-unit.dead .pv-body{display:none}
+.pv-unit.dead .pv-uname{color:var(--white2);text-decoration:line-through;text-decoration-color:#ff4d3d;text-decoration-thickness:2px}
+.pv-unit.dead .pv-dead-btn{background:none;border-color:rgba(255,255,255,.25);color:var(--white2)}
+.pv-side{position:sticky;top:76px;max-height:calc(100vh - var(--nav-h) - 90px);overflow-y:auto}
+.pv-side-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.pv-side-head h2{font-size:15px;font-weight:700;color:var(--white)}
+.pv-cmd-big{aspect-ratio:726/1039;border-radius:10px;overflow:hidden;background:rgba(0,0,0,.4)}
+.pv-cmd-big img{width:100%;height:100%;object-fit:contain;display:block;cursor:zoom-in}
+.pv-cmd-none{padding:26px 16px;text-align:center;font-size:13px;line-height:1.5;color:var(--white2);
+  border:1px dashed rgba(255,255,255,.2);border-radius:10px}
+#pv-cmd-hand{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.pv-hand-card{position:relative;display:block;width:100%;aspect-ratio:726/1039;padding:0;border:0;border-radius:6px;
+  overflow:hidden;background:rgba(0,0,0,.4);cursor:pointer;font-family:inherit}
+.pv-hand-card.noart>.pv-artname{font-size:10px;padding:3px}
+.pv-hand-card img{width:100%;height:100%;object-fit:cover;display:block}
+.pv-hand.on .pv-hand-card{outline:2px solid var(--gold);outline-offset:2px}
+.pv-hand-x{width:100%;min-height:32px;margin-top:4px;border:0;border-radius:6px;background:rgba(255,255,255,.06);
+  color:var(--white2);cursor:pointer;font-size:13px}
+.pv-hand-x:hover{background:rgba(192,57,43,.35);color:#fff}
+.pv-hand.used .pv-hand-x{color:#ff8a7d}
+#play-screen button:focus-visible,#pv-pick-bg button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(max-width:1000px){
+  .pv-wrap{grid-template-columns:minmax(0,1fr)}
+  .pv-side{position:static;max-height:none;order:-1;display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 14px}
+  .pv-side-head{grid-column:1/-1}
+  #pv-cmd-hand{margin-top:0;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));align-content:start}
+}
+@media(max-width:760px){
+  .pv-bar{padding:8px 12px;gap:6px 14px}
+  .pv-bar h1{flex:1 1 40%;font-size:16px}
+  .pv-bar>.pv-stat{order:1}
+  .pv-wrap{padding:12px 12px 50px}
+  .pv-body{grid-template-columns:minmax(0,1fr)}
+  .pv-card{grid-row:auto}
+  .pv-upgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pv-upg{width:auto}
+}
+/* Command card picker */
+#pv-pick-bg{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+  padding:20px;background:rgba(0,0,0,.75)}
+#pv-pick-bg.on{display:flex}
+.pv-pick-box{display:flex;flex-direction:column;width:100%;max-width:900px;max-height:90vh;padding:16px;
+  background:#12121a;border:1px solid rgba(255,255,255,.15);border-radius:var(--rs)}
+.pv-pick-top{display:flex;gap:10px;margin-bottom:12px}
+.pv-pick-top input{flex:1;min-width:0}
+#pv-pick-grid{overflow-y:auto;grid-auto-rows:max-content}
+.pv-pick{font-family:inherit;text-align:left;padding:0;color:inherit}
+.pv-pick.on{border-color:var(--gold);background:rgba(245,197,24,.12)}
+.pv-pick:disabled{cursor:default}
+/* Keyword popover */
+#kw-pop{position:fixed;z-index:80;display:none;width:min(400px,calc(100vw - 16px));max-height:min(60vh,520px);
+  overflow-y:auto;overscroll-behavior:contain;padding:12px 14px;background:#1a1a24;border:1px solid rgba(255,255,255,.22);
+  border-radius:var(--rs);box-shadow:0 10px 30px rgba(0,0,0,.6);color:var(--white);font-size:14px;line-height:1.5}
+#kw-pop.on{display:block}
+.kwp-name{font-weight:700;color:var(--gold);font-size:15px}
+.kwp-from{font-size:12px;color:var(--white2)}
+.kwp-sum{margin-top:6px}
+.kwp-more{margin-top:10px;min-height:34px;padding:0 12px;border-radius:8px;border:1px solid rgba(255,255,255,.25);
+  background:rgba(255,255,255,.07);color:var(--white);font:inherit;font-size:13px;cursor:pointer}
+.kwp-more:hover{background:rgba(255,255,255,.15)}
+.kwp-rule{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.15);white-space:pre-line}
+.kwp-src{margin-top:8px;font-size:11.5px;color:rgba(255,255,255,.5)}
+@media print{ #kw-pop,#pv-pick-bg{display:none!important} }
 </style>
 </head>
 <body>
@@ -657,7 +774,7 @@ html,body{width:100%;height:100%;overflow:hidden;
       </div>
     </div>
     <p class="auth-footer">Guest progress is saved locally on this device only.</p>
-    <p class="auth-footer">v5.0.0-93-g6f3608d · 2026-12-05 01:03 UTC</p>
+    <p class="auth-footer">0cc53f7-dirty · 2026-12-23 00:08 UTC</p>
   </div>
 </div>
 
@@ -677,7 +794,7 @@ html,body{width:100%;height:100%;overflow:hidden;
       <div class="acct-item" id="acct-signin-item" onclick="showAuthFromApp()" style="display:none">Sign in / Switch account</div>
       <div class="acct-item danger" id="acct-signout-item" onclick="authSignOut()" style="display:none">Sign out</div>
       <div class="acct-item" id="acct-guest-label" style="display:none;cursor:default;color:rgba(255,255,255,.3)">Progress saved locally</div>
-      <div style="font-size:10px;color:rgba(255,255,255,.18);padding:4px 14px 8px;text-align:center;letter-spacing:.3px">v5.0.0-93-g6f3608d · 2026-12-05 01:03 UTC</div>
+      <div style="font-size:10px;color:rgba(255,255,255,.18);padding:4px 14px 8px;text-align:center;letter-spacing:.3px">0cc53f7-dirty · 2026-12-23 00:08 UTC</div>
     </div>
   </div>
 </nav>
@@ -894,6 +1011,7 @@ html,body{width:100%;height:100%;overflow:hidden;
     </div>
     <div class="ld-actions">
       <button class="big-btn gold sm" onclick="studyList(_ldListId,'learn')">&#9654; Study keywords</button>
+      <button class="big-btn gold sm" id="ld-play" onclick="openPlay(_ldListId)" title="Unit cards and keywords on screen, with dead units and used cards marked off">Play</button>
       <button class="ld-btn" onclick="studyList(_ldListId,'quiz')">Quiz</button>
       <button class="ld-btn" onclick="printListUnits(_ldListId)" title="Unit cards with their keywords and dice maths">&#128444; Print by unit</button>
       <button class="ld-btn" onclick="printListKeywords(_ldListId)" title="Every keyword in the list, A&ndash;Z">&#128438; Print keywords</button>
@@ -923,6 +1041,41 @@ html,body{width:100%;height:100%;overflow:hidden;
         </section>
       </aside>
     </div>
+  </div>
+</div>
+
+<!-- PLAY SCREEN: the by-unit sheet as a live page -->
+<div class="screen" id="play-screen" style="background:#0a0a0f;overflow-y:auto">
+  <div class="pv-bar">
+    <button class="dark-pill" onclick="openListDetail(_pvListId)">&#8592; List</button>
+    <h1 id="pv-name"></h1>
+    <div class="pv-stat kp" title="Points of this list's dead units, upgrades included">
+      Kill points <strong id="pv-kp">0</strong> <span id="pv-kp-total"></span></div>
+    <div class="pv-stat">Units alive <strong id="pv-alive"></strong></div>
+    <button class="dark-pill" onclick="pvReset()">New game</button>
+  </div>
+  <div class="pv-wrap">
+    <div id="pv-units"></div>
+    <aside class="pv-side">
+      <div class="pv-side-head">
+        <h2>Command card</h2>
+        <button class="dark-pill" onclick="openCmdPicker()">+ Add cards</button>
+      </div>
+      <div id="pv-cmd-now"></div>
+      <div id="pv-cmd-hand"></div>
+    </aside>
+  </div>
+</div>
+
+<!-- COMMAND CARD PICKER (play screen) -->
+<div id="pv-pick-bg" onclick="closeCmdPicker(event)">
+  <div class="pv-pick-box" role="dialog" aria-label="Choose command cards">
+    <div class="pv-pick-top">
+      <input type="text" id="pv-pick-q" class="list-url-input" placeholder="Search every command card or commander..."
+             autocomplete="off" oninput="renderCmdPicker()">
+      <button class="big-btn gold sm" onclick="closeCmdPicker()">Done</button>
+    </div>
+    <div class="cmd-grid" id="pv-pick-grid"></div>
   </div>
 </div>
 
@@ -1196,14 +1349,16 @@ function clrStatus(){ clearTimeout(_st); const el=document.getElementById('fs-st
 
 function showScreen(id){
   document.querySelectorAll('.screen').forEach(el=>el.classList.remove('on'));
+  closeKwPop();
   document.getElementById(id).classList.add('on');
-  // A list's own page sits under the Lists tab.
-  const tab=id==='list-screen'?'lists-screen':id;
+  // A list's own page and its play view sit under the Lists tab.
+  const tab=(id==='list-screen'||id==='play-screen')?'lists-screen':id;
   document.querySelectorAll('#app-nav .nav-tab').forEach(b=>
     b.classList.toggle('active',b.dataset.screen===tab));
   if(id==='catalog-screen') renderCatalog();
   if(id==='lists-screen'){ renderSavedLists(); }
   if(id==='list-screen') renderListDetail();
+  if(id==='play-screen') renderPlay();
   if(id==='commands-screen') initCommands();
 }
 
@@ -4123,6 +4278,7 @@ const COMMANDS = [
 // ─── UPGRADE CARD TEXT (OCR of the card art, see ocr_upgrades.py) ────────────
 // Keyed "name|cost": {t: rules text, w: weapon bar, m: miniatures added}.
 const UPGRADE_TEXT = {"\"Bounty\" Programming|5":{"t":"isabh. mve IG- 11 ONLy. This unit gains Bounty and Al: Aim, attack. If this unit chooses a as the target of Bounty, this unit's weapons gain Pierce 1. If this unit chooses an as the target of Bounty, this unit's weapon gain","w":"SUPPRESSIVE."},"\"Bunker Buster\" Shells|12":{"t":"CYCLE.","w":"BUNKERBUSTERSHELLS FIXED: FRONT. BLAST. SCATTER"},"\"Nanny\" Programming|0":{"t":"While building an army, an allied GRogu gains Counterpart: IG- 11. This unit gains Al: Dodge, Move."},"2-1B Medical Droid|20":{"m":1,"t":"Add 1 2-1B Medical Droid miniature.","w":"NONCOMBATANT . TREAT 1: CAPACITY 2."},"327th Star Corps Elite Armor Pilots|8":{"t":"When this unit performs an attack action, after the action is resolved, each defending unit gains l observation token."},"327th Star Corps Pilot|8":{"t":"When this unit makes an Attack action, after the action is resolved, each defending unit gains 1 Observation token."},"88i Twin Light Blaster|10":{"t":"At-St Only.","w":"88I TWIN LIGHT Blast ER FIXED: FRONT. IMPACT 1"},"A-300 Rifle Gunner|1":{"t":"X-34 LANDSPEEDER 0NLY.","w":"A300 Blast ER RIFLE"},"A-300|0":{"t":"","w":"A30OBLASTERRIFLE 1-3"},"A280, Rifle Config|0":{"t":"Cassian and or ONLY. Cassian and or ONLY, RECONFIGURE, RECONFIGURE.","w":"A280RIFLE A280PISTOL $1-2 CUMOERSOME. HIGNVCLOCITY. LONGSHOY, PCACC1 PIERCCT"},"A280|0":{"t":"RECONFIGURE. RECONFIGURE.","w":"A280 PISTOL $1-2 A280RIFLE LONG SHOT. PIERCE Pierce 1 CUMBERSOME. HIGH VELOCITY."},"AG-2G Quad Laser|10":{"t":"","w":"AG-2F QUAD LASER CANNON IMPACT 2"},"ARF Trooper Duo|20":{"m":2,"t":"Add 2 ARF Trooper miniatures.","w":"CACHE: SURGE 1."},"AT-RT Flamethrower|15":{"t":"AT-RT only.","w":"FLAMETHROWER FIXED: FRONT. BLAST. SPRAY"},"AT-RT Laser Cannon|15":{"t":"At-rt only.","w":"LASER CANNON h-2% FIXED: FRONT. IMPACT 3"},"AT-RT Rotary Blaster|15":{"t":"At-rt Only.","w":"ROTARY Blast ER $1-3 FIXED: FRONT"},"AT-ST Mortar Launcher|5":{"t":"","w":"AT-ST MORTAR LAUNCHER FIXED: FRONT. SUPPRESSIVE"},"Aayla Secura|5":{"t":"This unit gains Field Commander","w":"and INSPIRE 2."},"Academy Trained|10":{"t":"Increase this unit's >by 1.","w":"This unit gains Exemplar, INSPIRE 1, and STRATEGIZE 1."},"Adaptive Combat Network|4":{"t":"When another unit equipped with Adaptive Combat Network suffers 1 or more Wounds. you may [TAP] this card. If you do, this unit gains 1 Aim token. At the start of the End Phase, ready this card."},"Agent Kallus|28":{"m":1,"t":"Add 1 Agent Kallus miniature. LEADER. This unit increases its by 1 and gains Demoralize 1 and 1 upgrade icon. Choose an enemy unit Engaged with this unit. The chosen unit gains 2 Immobilize tokens. SIDEARM: RANGED.","w":"J-19 Bo-RIFLE LONG SHOT"},"Agile Climber|3":{"t":"When this unit starts a Climb, you may [TAP] this card If you do, this unit uses the movement Tool matching its Speed during this Climb, instead of the Speed-l tool"},"Agile Climber|5":{"t":"When this unit starts a Climb, you may [TAP] this card. If you do, this unit uses the Movement tool matching its Speed during this Climb, instead of the speed- 1 tool."},"Ahsoka Tano, Jedi Padawan|35":{"t":"add Ahsoka Tano Jedi Padaw an miniature LEADER. SIDEARM: MELEE, RANGED. this unit gains BLOCK, CHARGE, and Independent: Dodge 1.","w":"AHSOKA'SLIGHTSABERS Critical 1. Impact 2. PIERCE"},"Ahsoka Tano|35":{"t":"Add 1 Alsaka oe, Aali Padawm tuuaalure LEADER, SIDEARM: MELEE. RAMGED, This unit raina Block, CAnsE and INnEPENENT: DCOGE 1.","w":"ArSONA'sLnTsS"},"Anger|3":{"t":"When this unit suffers 1 or more Wounds, after the effect is resolved, it gains 1 Aim token"},"Annul|12":{"t":"When an enemy unit within of this unit uses a upgrade that is not Annul, if this unit is not Suppressed, this unit may gain up to 3 Suppression tokens. For each Suppression token gained in this way, roll 1 red defense die. If the roll contains any or 《7 results, cancel the effect of the enemy upgrade."},"Armor-Piercing Shells|10":{"t":"CYCLE.","w":"ARMOR-PIERCING SHELLS $2-3 FIXED: FRONT. IMPACT 3"},"Asajj Ventress|26":{"m":1,"t":"B1 BATTLE DROIDS OR BX-COMMANDO DROIDS ONLY. Add 1 Asaj Ventress miniature. This unit loses Al and gains 1 upgrade icon. CHARGE, and DEMORALIZE 1. When this unit attacks, during the Form Attack Pool step, it may upgrade up to 4 of its attack dice if the defending unit is Suppressed or Panicked. LEADER. SIDEARM: MELEE, RANGED.","w":"ASAJJ's LIGHTSABER CR/TICAL 1. IMPACT 1. PIERCE 1"},"Ascension Cables|4":{"t":">This unit gains Scale until the end of its Activation."},"Astromech Droid|8":{"m":1,"t":"Add 1 Astromech Droid miniature.","w":"NONCOMBATANT. >REPAIR 1: Capacity 2."},"Astromech|10":{"m":1,"t":"Add 1 Astromech miniature. NONCOMBATANT. When this unit ends a Move within of 1 or more Objective tokens, it gains 1 Dodge token"},"Attack Protocols|3":{"t":"This unit gains Al: Aim and Precise 2."},"Ax-108 \"Ground Buzzer\"|10":{"t":"T-47 Air Speeder 0NLY.","w":"AX-108 \"GROUND BUZZER FIXED: REAR"},"Ax-108 Ground Buzzer|10":{"t":"","w":"AX-108\"GROUNDBUZZER $1-2 FIXED: REAR"},"Axe Ewok|15":{"m":1,"t":"EWOK SLINGERS OR EWOK SKIRMISHERS ONLY. Add 1 Axe Ewok miniature.","w":"ST one AxE Impact 1. Pierce 1"},"Axe Woves|30":{"m":1,"t":"Clan Kryze only. Add 1 Axe Woves miniature. Leader. This unit gains Independent: Aim 1 or Dodge 1 and Infiltrate."},"B1 Battle Droid Squad|38":{"m":7,"t":"Add 7 B1 Battle Droid miniatures. This unit gains INDOMITABLE. This unit has this keyword even if these miniatures are defeated. This unit is in cohesion if all miniatures are within of the unit leader instead of within V. This unit has this rule even if these miniatures are defeated. This unit cannot be Deploy ed or issued Orders using the TRANSPORT keyword."},"B1 Battle Droid|4":{"m":1,"t":"Add 1 B1 Battle Droid miniature."},"B1 Security Droid|6":{"m":1,"t":"Add 1 B1 Security Droid miniature. At the start of this unit's Activation, you may [TAP] this card. If you do, this unit loses Al: ArTAck until the end of its Activation."},"B2 Super Battle Droid Squad|77":{"m":4,"t":"Add 4 B2 Super Battle Droid miniatures This unit gains INDOMITABLE. This unit has this keyword even if these miniatures are defeated. This unit is in cohesion if all miniatures are within of the unit leader instead of within. This unit has this rule even if these miniatures are defeated. This unit cannot be Deploy ed or issued Orders using the TRANSPORT keyword."},"B2 Super Battle Droid|18":{"m":1,"t":"Add 1 B2 Super Battle Droid miniature."},"B2 Super Rocket Battle Droid|21":{"m":1,"t":"B2 SUPER ROCKET BATTLE DROIDS ONLY. Add 1 B2 Super Rocket Battle Droid miniature."},"B2-ACM Battle Droid|24":{"m":1,"t":"Add 1 B2-ACM Battle Droid miniature.","w":"HEAVY ARM CANNON"},"B2-HA Battle Droid|32":{"m":1,"t":"Add 1 B2-HA Battle Droid miniature.","w":"B2-HA CANNON $2-3 BLAST. CYCLE. Impact 2"},"B2-HA Rocket Droid|30":{"m":1,"t":"B2 SUPER Rocket BATTLE DROIDS ONLY. Add 1 B2-HA B2 Super Rocket Battle Droid Miniature.","w":"B2-HA E-2% BLAST. IMPACT 2"},"BARC Ion Gunner|21":{"t":"This unit reduces its maximum Speed by 1","w":"IoNRIFLE 1-3 FIXED: FRONT, REAR. CRITICAL 1. IMPACT 1. ION 1"},"BARC RPS-6 Gunner|14":{"t":"This unit reduces its maximum Speed by 1.","w":"RPS-6 Rocket LAUNCHER h-2% IMPACT 2"},"BARC Twin Laser Gunner|12":{"t":"This unit reduces its maximum Speed by 1","w":"TWIN LASER CANNON FIXED: FRONT, REAR"},"BX Deflector Shields|18":{"t":"This unit gains SHIELDED 2","w":"and RECHARGE 2."},"BX Vibroswords|6":{"t":"This unit gains CHARGE.","w":"VIBROSWORDS"},"BX-Series Droid Sniper|20":{"m":1,"t":"BX-SERIES DROID Command OS, STRIKE TEAM ONLY. Add 1 BX-Series Droid Sniper miniature.","w":"BX SNIPER RIFLE High Velocity. OVERWHELM. SNIPER TEAM"},"Backworld Medic|12":{"t":"Choose an allied non-Droid Trooper unit within of this unit and in LOS. Remove 1 Wound or Poison token from or restore 1 defeated miniature to the chosen unit. Then roll 2 white defense dice. The chosen unit gains 1 Suppression token for each' and R7 result rolled.."},"Baron Rudor|8":{"t":"This unit gains Marksman. After this unit makes a Recover action, it gains 1 Aim token."},"Barrage Generator|3":{"t":"When this unit makes an attack with a Ranged Weapon that has Fixed, during the form ATTAck Pool step you may [TAP] this card. If you do, add 2 white attack dice to the Attack Pool and the Attack Pool gains Suppressive."},"Battle Shield Wookiee|26":{"m":1,"t":"Add 1 Battle Shield Wookiee miniature. WOOKIEE WARRIORS ONLY. At the start of this unit's Activation, you may Add 1 Battle Shield Wookiee miniature. flip this card. At the start of this unit's Activation, you may This unit reduces its maximum Speed by l flip this card. This unit gains Armor 1.","w":"BATTLE SHIELD BATTLE SHIELD"},"Battlemaster|8":{"t":"MANDALORIAN LEADER OR MANDALORIAN HUNTER ONLY. This unit gains DEATH FROM ABOVE. The first time each Game this unit would, or Upgrade Card, that Upgrade Card is instead."},"Battlemind|8":{"t":"When this unit or an allied Trooper unit within attacks, you may [TAP] this card. If you do, upgrade 2 of the attacking unit's attack dice. At the end of this unit's Activation, you may ready this card."},"Beam Turret|15":{"t":"","w":"BEAM CANNON BEAM 2"},"Beskad Duelist|24":{"m":1,"t":"Add 1 Beskad Duelist miniature. This unit gains Duelist.","w":"VIBROBLADE"},"Beskad Duelist|30":{"m":1,"t":"Add 1 Beskad Duelist miniature. At the start of this unit's Activation, you may [TAP] this card. If you do, this unit gains CHARGE until the end of its Activation.","w":"ViBRO SWORD PIERCE 1"},"Beskar Spear|15":{"t":"Llus vtal grams Duelist, BeskaxSre"},"Bistan|33":{"m":1,"t":"Add 1 Bistan miniature.","w":"ion Blast ER h-l? CRITICAL 1. IMPACT 1. ION"},"Black Sun Crew|5":{"t":"This unit loses the Affiliation and gains the Affiliation. At the start of the Activation Phase, this unit gains 1 Aim token or 1 Dodge token if there are 1 or more other allied units within i of this unit."},"Black Sun Enforcer|11":{"m":1,"t":"Add 1 Black Sun Enforcer miniature. This unit gains Cache: Dodge 1. This unit has this keyword even if this miniature is defeated."},"Black Sun Vigo|20":{"m":1,"t":"Add 1 Black Sun Vigo miniature. LEADER. This unit increases its by 1 and gains","w":"INDEPENDENT: surge 1."},"Bo-Katan Kryze|30":{"m":1,"t":"Add 1 Bo-Katan Kryze miniature. LEADER. At the start of this unit's Activation, you may [TAP] this card. If you do, this unit removes any number of Suppression tokens and gains CHARGE until the end of its Activation."},"Boil|20":{"m":1,"t":"Add 1 Boil miniature. LEADER. This unit gains Guardian 1 and Scout 1."},"Bowcaster Wookiee|31":{"m":1,"t":"Add 1 Bowcaster Wookiee miniature.","w":"BOWCASTER Impact 1. Pierce 1"},"Bunker Buster Shells|12":{"t":"CYCLE","w":"BUNKER BUSTER SHELLS 1-2 FIXED: FRONT. BLAST. SGATTER."},"Burst of Speed|10":{"t":"At the start of this unit's Activation, you may [TAP] this card to treat this unit's maximum Speed as 3 until the end of the Round. If you do, during the END Phase, this unit gains 1 Immobilize token."},"C-3PO|15":{"t":"DROID TROOPER Calculate Odds >DISTRACT COUNTERPART: R2-D2","w":"CLUMSYKICK"},"CM-0/93 Trooper|22":{"m":1,"t":"Add 1 CM-O/93 miniature.","w":"CM-0/93 CRITICAL 2"},"CR-24 Flame Rifle|14":{"t":"","w":"CR-24 FLAME RIFLE BLAST. SPRAY"},"Call To Arms|5":{"t":"> This unit gains CHARGE until the end of the Round. This unit gains 1 Suppression token."},"Call to Arms|5":{"t":"This unit gains CHARGE until the end of the Round. This unit gains 1 Suppression token."},"Cassian Andor|25":{"m":1,"t":"WA unit ONLY. This card starts the game with the other side faceup. Add 1 Cassian Andor miniature. WA unit only. LEADER. Add 1 Cassian Andor miniature. This unit increases its @by 1 and gains LEADER. 1 @upgrade icon. This unit changes its to \"-\" When 1 or more miniatures in this unit are This unit has UNCANNY Luck 1. defeated, you may flip this card. This card Once per Turn, when this unit forms an Attack starts the game with this side faceup. Pool, add 1 white attack die to the Attack Pool This unit has Low Profile for each miniature from this unit that was and Secret MISSION. previously defeated.","w":"A288SNIPERCONFIG 1-3 black Ops LONGSHOT"},"Caught in a Web|0":{"t":"Choose up to 2 enemy units within and in LOS. Each chosen unit gains 1 Ploy token. Admiral Trench may make this Action twice per Activation. When an enemy Trooper unit within $and in LOS that has 1 or more Ploy tokens attacks an allied unit, you may spend 1 of those tokens. If you do, after the attack is resolved, the enemy unit gains 2 Suppression tokens."},"Champion of the Watch|0":{"t":"[COMMANDER] Mandalorian Trooper or [OPERATIVE] Mandalorian Trooper only. This unit changes its Affiliation to Children of the Watch. This unit gains This Is the Way: Aim 1 or Dodge 1."},"Chewbacca|0":{"m":1,"t":"Add 1 Chewbacca Miniature. This miniature has TouGH This unit gains DEFEND 1. OVERWHELM LETHAL 1","w":"CHEWBACCA's BOWCASTER IMPACT 1. PIERCE 1"},"Chewbacca|40":{"m":1,"t":"Wookiee Trooper only. Add 1 Chewbacca miniature. When this unit attacks, during the Form Attack Pool step, choose 1 of this unit's Attack Pools. This unit may upgrade 1 attack dice in that Attack Pool for each miniature adding a weapon to the chosen Attack Pool. When this unit defends, for each miniature in this unit, you may upgrade 1 of this unit's defense dice. LEADEr.","w":"CHEWBACCA's BOWCASTER IMPACT 1"},"Children of the Watch|0":{"t":"Mandalorian Trooper only. This unit changes its Affiliation to Children of the Watch. If this unit is a Mandalorian Warrior unit, it gains This Is the Way: Dodge 1. If this unit is a Mandalorian Warrior (Fire Support) unit, it gains This Is the Way: Aim 1 instead."},"Clairvoyance|10":{"t":"When this unit attacks, it may [TAP] this card during the reroll dice step. If it does, it rerolls all of its attack dice, then converts any results as normal. You may not further modify the attack roll. When this unit defends, it may [× this card during the reroll dice step. If it does, it rerolls all of its defense dice, then converts any R7 results as normal. You may not further modify. the defense roll."},"Clan Kryze|0":{"t":"Mandalorian Trooper only. This unit changes its Affiliation to Clan Kryze. This unit gains Mandalorians Are Stronger Together."},"Clan Saxon|0":{"t":"This unit changes its affiliation to This unit gains Victory OR DEATH."},"Clan Wren|0":{"t":"This unit changes its affiliation to","w":"This unit gains We FIGHT FOR Our FAMILY"},"Clone Captain Rex|38":{"m":1,"t":"Add 1 Clone Captain Rex miniature. LEADER. This unit increases its by 1 and gains 1 @ and 1 upgrade icon. When this unit defeats an enemy unit with an attack, after the Attack action is resolved, this unit may make 1 free action.","w":"DUAL HAND BLASTERS 2-"},"Clone Captain|22":{"m":1,"t":"Add 1 Clone Captain miniature. LEADER. This unit gains OUTMANEUVER","w":"and DEFEND 1."},"Clone Commander Cody|28":{"m":1,"t":"ARF TROOPERS OR CLONE TROOPER Marks Men ONLY. Add 1 Clone Commander Cody miniature. This unit gains MECHANIZED INFANTRY and PRECISE 1. LEADER.","w":"CoDY's DC-15 RIFLE IMPACT 1"},"Clone Commander Fox|10":{"t":"LAAT/LEPATROL TRANSPORT ONLY. This unit gains FIELD Commander. > Choose an allied Trooper unit within of this unit. The chosen unit gains 1 Surge token and may remove 1 Suppression token."},"Clone Commander|30":{"m":1,"t":"Add 1 Clone Commander miniature.","w":"LEADER. This unit gains INSPIRE 1 and RELIABLE 1."},"Clone Comms Technician|30":{"m":1,"t":"Add 1 Clone Comms Technician miniature. This unit gains Fire Support."},"Clone Engineer|17":{"m":1,"t":"Add 1 Clone Engineer miniature.","w":"This unit gains > REPAIR 1: CAPACITY 1."},"Clone Marksman|14":{"m":1,"t":"Add 1 Clone Trooper Marksman miniature."},"Clone Medic|20":{"m":1,"t":"Add 1 Clone Medic miniature.","w":"TREAT 1: CAPACITY 1."},"Clone Shock Trooper Pilot|4":{"t":"When this unit makes an Attack action, after the action is resolved, you may choose 1 allied unit within of this unit. If you do, the chosen unit gains 1 Surge token."},"Clone Specialist|17":{"m":1,"t":"Add 1 Clone Specialist miniature. This unit gains 1 upgrade icon. Gain 1 Aim token, 1 Dodge token, or 1 Surge token."},"Clone Trooper Infantry Squad|53":{"m":5,"t":"Add 5 Clone Trooper Infantry miniatures This unit gains INDOMITABLE. This unit has this keyword even if these miniatures are defeated. This unit is in cohesion if all miniatures are within of the unit leader instead of within. This unit has this rule even if these miniatures are defeated. This unit cannot be Deploy ed or issued Orders using the TRANSPORT keyword."},"Clone Trooper Infantry|13":{"m":1,"t":"Add 1 Clone Trooper Infantry miniature."},"Clone Trooper Marksman|14":{"m":1,"t":"Add 1 Clone Trooper Marksman miniature."},"Clone Trooper Marksmen Squad|53":{"m":5,"t":"Add 5 Clone Trooper Marks Men miniatures This unit gains INDOMITABLE. This unit has this keyword even if these miniatures are defeated. This unit is in cohesion if all miniatures are within of the unit leader instead of within V. This unit has this rule even if these miniatures are defeated. This unit cannot be Deploy ed or issued Orders using the TRANSPORT keyword.."},"Combat Armor|15":{"t":"REBEL AGENT OR REBEL OFFICER ONLY. This unit's Defense becomes instead of and this unit does not have"},"Combat Shields|10":{"t":"NoN-^ MANDALORIAN TROOPER OR NoN-^ MANDALORIAN TROOPER ONLY. This unit gains SHIELDED 2."},"Command Control Array|2":{"t":"When this unit uses Coordinate, it may issue an Order to a unit within instead of within"},"Command and Control Uplink|8":{"t":"IMPERIAL AGENT OR Imperial Officer ONLY. During the Command PHASE, after revealing Command Cards but before determining Priority, you may × this card. If you do, you may treat your revealed Command Card as 1 pip lower until the end of the Round.."},"Comms Jammer|5":{"t":"Enemy units within of this unit cannot be issued Orders, unless they are issuing an Order to themselves."},"Concussion Grenades|3":{"t":"","w":"CONCUSSION GRENADE BLAST"},"Crosshair|0":{"m":1,"t":"Add 1 Crosshair miniature. This unit gains PRECISE 1. While an Attack Pool contains only this Weapon, the Attack Pool gains Critical 1.","w":"FIREPUNCHER RIFLE High Velocity. Pierce 1"},"DC-15x ARC Trooper Gunner|26":{"m":1,"t":"Add 1 DC-15x ARC Trooper Gunner miniature.","w":"DC-15X Blast ER RIFLE $1-3 OVERWHELM"},"DC-15x ARC Trooper Sniper|26":{"m":1,"t":"ARC TROOPERS. STRIKE TEAM ONLY. Add 1 DC-15x ARC Trooper Sniper miniature.","w":"DC-15x SNIPER RIFLE $2-5 High Velocity. OVERWHELM. Sniper Team"},"DC-17m ICWS Config|0":{"t":"RECONFIGURE. CLONE Command OS ONLY. At the start of this unit's Activation, you RECONFIGURE. may flip this card. While 1 or more of these At the start of this unit's Activation, weapons is in an Attack Pool, that Attack Pool you may flip this card. gains LETHAL 1.","w":"DC-17M ICWS LAUNCHER $1-2 DC-17MICWSSNIPER IMPACT 1. SCATTER HIGH VELOCITY"},"DH-447 Sniper|20":{"m":1,"t":"REBEL Command OS, STRIKE TEAM ONLY. Add 1 DH-447 Sniper miniature.","w":"DH-447SNIPERRIFLE $2-5 HIGH VELOCITY. OVERWHELM. Sniper Team"},"DLT-19 Stormtrooper|20":{"m":1,"t":"Add 1 DLT-19 Stormtrooper miniature.","w":"DLT-19 Blast ER RIFLE $1-4 Impact 1"},"DLT-19D Trooper|28":{"m":1,"t":"Add 1 DLT-19D Trooper miniature.","w":"DLT-19D Blast ER RIFLE IMPACT 1"},"DLT-19x Sniper|20":{"m":1,"t":"SCOUT TROOPERS. STRIKE TEAM ONLY. Add 1 DLT-19x Sniper miniature.","w":"DLT-19x SNIPER RIFLE HIGH VELOCITY. OVERWHELM. Sniper Team"},"DLT-20A Range Trooper|25":{"m":1,"t":"Add 1 DLT-20A Range Trooper miniature.","w":"DLT-20A Blast ER RIFLE IMPACT 2"},"DLT-20A Trooper|26":{"m":1,"t":"Add 1 DLT-20A Trooper miniature.","w":"DLT-20A Blast ER RIFLE CRITICAL 1"},"DP-23 Clone Trooper|22":{"m":1,"t":"Add 1 DP-23 Clone Trooper miniature.","w":"DP-23 Blast ER 2- PIERCE 1"},"DT-F16|15":{"m":1,"t":"Add 1 DT-F16 miniature. This unit gains Compel. LEADER.","w":"E-11DBLASTERRIFLE"},"DW-3 Concussion Grenade Launcher|8":{"t":"","w":"DW-3 GRENADE LAUNCHER $1-2 FIXED: FRONT. BLAST"},"DW-3 Grenade Launcher|8":{"t":"At-St Only.","w":"DW-3 GRENADE LAUNCHER $1-2 FIXED: FRONT. BLAST"},"Deadeye|5":{"t":"Mandalorian Leader or Mandalorian Hunter only. This unit gains Target 1 and Sharpshooter 1."},"Defend in Depth|10":{"t":"IMPERIAL AGENT OR IMPERIAL OFFICER ONLY. During the END Phase, choose 1 allied Trooper unit within of this unit. The chosen unit does not remove 1 Aim token.","w":"This unit gains Aid: EMPLACEMENT TROOPER UNIT, PREPARED POSITION, and SPOTTER 1."},"Defense Protocols|3":{"t":"This unit gains NIMBLE, Outmaneuver, and Al: Dodge."},"Del Meeko|35":{"m":1,"t":"Imperial Special Forces OR TROOPER ONLY. Add 1 Del Meeko miniature. > REPAIR 2: CAPACITY 1","w":"DEL's DLT-19x HIGH VELOCITY. LETHAL 1"},"Despair|5":{"t":"Enemy units Engaged with this unit downgrade 1 of their defense dice when defending. Additionally, after this unit makes an Melee attack, each other enemy unit within of the defending unit gains 1 Suppression token."},"Din Djarin|30":{"m":1,"t":"Add 1 Din Djarin miniature. Once per Round, when this unit is chosen as a target of the THIS IS THE WAY keyword, it gains 1 Surge token. LEADER.","w":"DIN's Blast ER PISTOL LETHAL 1"},"Din's Amban Rifle|10":{"t":"If this unit is not Engaged, it may make a speed- 1 Move. Then, choose an enemy unit in LOS and roll 1 red attack die. If the result is a or, the chosen unit suffers 1 Wound and gains 1 Suppression token.","w":"AMBAN RIFLE Immobilize 2. SUPPRESS/VE"},"Din's Flame Projector|5":{"t":"","w":"FLAMEPROJECTOR BLAST. SPRAY. SUPPRESSIVE"},"Din's Jetpack|15":{"t":"Increase this unit's Speed by 1. This unit gains JUMP 2."},"Dioxis Mine Saboteur|20":{"m":1,"t":"Add 1 Dioxis Mine Saboteur miniature. When this weapon is added to an Attack Pool, other Ranged weapons in that Attack Pool gain Assault 1.","w":"DIOXIs MINE BLAST. POISON 1"},"Door Gunners|12":{"t":"unit with Transport only. Units may equip this card even if they do not have a upgrade slot on their unit card After this unit makes an Attack action during its Activation, if it did not add this weapon to an Attack Pool during that Attack action, it may make a free Attack action using only this weapon, even though it has already made an Attack action this Turn.","w":"MoUNTED Blast ER FIXED: SIDES"},"Double-Bladed Lightsaber|0":{"t":"JEDI KNIGHT OR JEDI KNIGHT GENERAL ONLY. If this unit has CHARGE, it gains TACTICAL 1. If it does not, this unit gains CHARGE instead.","w":"DOUBLE-BLADED LIGHTSABER RAM 1. IMPACT 2. PIERCE 1"},"Dual Armaments|8":{"t":"MANDALORIAN LEADER OR MANDALORIAN HUNTER ONLY. This unit gains CHARGE and GUNSLINGER.","w":"VIBROKNIVES HIGH VELOCITY. PIERCE 1"},"Duck and Cover|2":{"t":"When this unit is defending against a Ranged attack, at the start of the Apply Dodge AND Cover step, it may gain 1 Suppression token"},"Dug In|6":{"t":"EMPLACEMENT TROOPER OR TROOPER UNIT WITH PREPARED POSITION ONLY. Units may equip this card even if they do not have a upgrade slot on their unit card. While this unit is completely within Allied Territory and while it does not have a facedown Order token, this unit rolls red defense dice instead of white defense dice when rolling its Cover Pool."},"E-11D Focused Fire Configuration|0":{"t":"RECONFIGURE. RECONFIGURE.","w":"E-11DFOCUSEDFIRE $1-4 E-11DGRENADELAUNCHER SUPPRESSIVE BLAST"},"E-11D|0":{"t":"RECONFIGURE. RECONFIGURE.","w":"E-11DFOCUSKOFIRE 1-4 E-T1DGREHADKLAUNCHER SUPPRESSIVE BLAT"},"E-5C B1 Battle Droid|16":{"m":1,"t":"Add 1 E-5C B1 Battle Droid miniature.","w":"E-5C BLASTERRIFLE"},"E-5s B1 Battle Droid|18":{"m":1,"t":"Add 1 E-5s B1 Battle Droid miniature.","w":"E-5s SNIPER RIFLE CRITICAL 1"},"E-60R B1 Battle Droid|18":{"m":1,"t":"Add 1 E-60R B1 Battle Droid miniature.","w":"E-60R Rocket LAUNCHER h-2% CUMBERSOME. Impact 2"},"EE-3 Carbine Rifle|5":{"t":"MANDALORIAN LEADER OR MANDALORIAN HUNTER ONLY.","w":"EE-3 CARBINE RIFLE E-L+ OVERWHELM"},"EMP \"Droid Poppers\"|3":{"t":"EMP\"DROID POPPERS loN 1"},"EV-Series Medical Droid|14":{"m":1,"t":"Add 1 EV-Series Medical Droid miniature.","w":"NONCOMBATANT . This unit gains > TREAT 1: CAPACITY 2."},"EV-series Medical Droid|14":{"m":1,"t":"Add 1 EV-Series Medical Droid miniature. NONCOMBATANT. This unit gains > TREAT 1: Capacity 2"},"Echo, ARC Marksman|46":{"m":1,"t":"Add 1 Echo miniature. Leader. This unit gains RELIABLE 1.","w":"DC-15x CRITICAL 1. LETHAL IMMUNE: DEFLECT"},"Echo, Clone Force 99|0":{"t":"Add i Echo miniature. This unit gains Reliable 3."},"Echo|0":{"m":1,"t":"Add 1 Echo miniature. This unit gains RELIABLE 3."},"Echo|46":{"m":1,"t":"Add 1 Echo miniature. LEADER. This unit gains RELIABLE 1. EcHo's DC-15x ￥1-5","w":"CRITICAL 1. LETHAL 1. IMMUNE DEFLECT"},"Electro Gauntlets|3":{"t":"While this unit is Engaged, it can make Moves as normal if any unit it is Enganged with has 1 or more Immobilize tokens.","w":"ELECTROGAUNTLETS Immobilize 3. SUPPRESS/VE"},"Electro Grappling Line|5":{"t":"Choose an enemy Trooper unit within and in LOS of this unit. The chosen unit gains 2 Immobilize tokens and 2 Suppression tokens."},"Electro-Whip Soldier|10":{"m":1,"t":"PYKE SYNDICATE FOOT SOLDIERS ONLY. Add 1 Electro-Whip Soldier miniature.","w":"ELECTRO-WHIP L- Immobilize 1. SUPPRESS/VE"},"Electro-whip MagnaGuard|28":{"m":1,"t":"Add 1 Electro-Whip MagnaGuard miniature.","w":"ELECTRO-WHIP Immobilize 1. VERSATILE"},"Electrobinoculars|8":{"t":"This unit gains Spotter 1. Bl Battle Droids units can equip this card even though they do not have a upgrade slot."},"Electrostaff Pirate|15":{"m":1,"t":"Add 1 Electrostaff Pirate minature. This unit gains IMMUNE: MELEE PIERCE.","w":"ELECTROSTAFF SIDEARM: MELEE"},"Electrostaff|10":{"t":"SUPER TACTICAL COMMAND DROID ONLY. This unit gains CHARGE and IMMUNE: Melee Pierce","w":"ELECTROSTAFF CRITICAL 1"},"Emergency Stims|8":{"t":"When this unit would suffer 1 or more Wounds from an enemy attack, you may [TAP] this card to prevent suffering up to 2 of those Wounds and place an equal number of Wound tokens on this card instead. If you do, at the end of this unit's next Activation, this unit removes each Wound token from this card and suffers Wounds equal to the number of Wound tokens removed."},"Emergency Transponder|4":{"t":"At the start of this unit's Activation, if it was activated with an Order token from the Order Pool, you may [TAP] this card. If you do, this unit gains 1 Aim token, gains 1 Dodge token, or removes 1 Suppression token."},"Endurance|6":{"t":"This unit may remove 1 Suppression token at the end of the Activation PHASE."},"Engagement Protocols|3":{"t":"This unit gains Al: attack, Move."},"Enhanced Combat Subroutines|5":{"t":"SUPER TACTICAL COMMAND DROID ONLy. This unit gains SHARPSHOOTER 1. When this unit attacks, the Attack Pool gains LETHAL 1."},"Environmental Gear|2":{"t":"This unit gains UNHINDERED."},"Ewok Skirmisher Squad|28":{"m":4,"t":"Add 4 Ewok Skirmisher miniatures This unit gains Indomitable. This unit has this keyword even if these miniatures are defeated. This unit is in cohesion if all miniatures are within of the unit leader instead of within V. This unit has this rule even if these miniatures are defeated. This unit cannot be Deploy ed or issued Orders using the Transport keyword."},"Ewok Slinger Squad|27":{"m":4,"t":"Add 4 Ewok Slinger miniatures. This unit gains INDOMITABLE. This unit has this keyword even if these miniatures are defeated. This unit is in cohesion if all miniatures are within of the unit leader instead of within. This unit has this rule even if these miniatures are defeated. This unit cannot be Deploy ed or issued Orders using the Transport keyword."},"Ewok Trapper|10":{"m":1,"t":"EWOK SLINGERS OR EWOK SKIRMISHERS ONLY. Add 1 Ewok Trapper miniature. This unit gains 1 upgrade icon."},"Expanded Databanks|5":{"t":"SUPER TACTICAL COMMAND DROID ONLY. This unit gains 1 upgrade slot."},"Extra Supplies|5":{"t":"At the end of this unit's Activation you may [TAP] this card. If you do, ready 1 of this unit's non- upgrades."},"FX-9 Medical Droid|22":{"m":1,"t":"Add 1 FX-9 Medical Droid miniature.","w":"Noncombatant . TREAT 1: CAPACITY 2."},"Fear|3":{"t":"This unit gains DEMORALIze 1."},"Fifth Brother|32":{"m":1,"t":"Add 1 Fifth Brother miniature. This unit gains Spur. LEADER. SIDEARM; MELEE, RANGED.","w":"SPINNING LIGHTSABER IMPACT 1. PIERCE 1. RAM 1"},"Fire Control|5":{"t":"When another allied unit within makes a Ranged attack against an enemy unit in LOS of this unit, upgrade 2 of the attacking unit's attack dice."},"First Sergeant Arbmab|5":{"t":"This unit gains TACTICAL 1."},"Fives|40":{"m":1,"t":"Add 1 Fives miniature. This unit's is increased by 1. LEADER. This unit gains HARGE and COORDINATE: CLONE TROOPER","w":"FIVE's BLASTERS E-"},"Flame Projector|0":{"t":"When this unit attacks, 1 miniature in this unit may use the weapon below.","w":"Flame Projector Blast. Spray. Suppressive"},"Flame Projector|5":{"t":"When this unit attacks, 1 miniature in this unit may use the weapon below.","w":"Flame Projector Blast. Spray. Suppressive"},"Flametrooper|20":{"m":1,"t":"Add 1 Flametrooper miniature.","w":"FLAMETHROWER BLAST. SPRAY"},"Fleet Trooper Squad|40":{"m":5,"t":"Add 5 Fleet Trooper miniatures. This unit gains INDOMITABLE. This unit has this keyword even if these miniatures are defeated. This unit is in cohesion if all miniatures are within of the unit leader instead of within V. This unit has this rule even if these miniatures are defeated. This unit cannot be Deploy ed or issued Orders using the TRANSPORT keyword."},"Fleet Trooper|7":{"m":1,"t":"Add 1 Fleet Trooper miniature."},"Force Absorb|5":{"t":"When an allied unit within of this unit defends against a Ranged attack, during the Modify Attack Dice step, you may I this card. If you do, cancel 1 result in the Attack Pool. At the start of this unit's Activation, you may ready this card."},"Force Agility|8":{"t":"At the start of this unit's Activation, you may [TAP] this card. If you do, this unit gains Disengage this Round."},"Force Barrier|10":{"t":"When another allied Trooper unit within of this unit defends against a Ranged attack, during the Modify ATTAck dice step, you may [TAP] this card to cancel either 1 α result or up to 2 results."},"Force Choke|10":{"t":"r>Choose a non- non- enemy Trooper unit within of this unit. The chosen unit suffers 1 Wound."},"Force Drain|14":{"t":"> Choose an enemy unit Engaged with this unit and roll 3 black attack dice. For each rolled, the enemy unit gains 1 Suppression token. After the effect is resolved, if the enemy unit is Panicked, it gains 1 Poison token and this unit removes 1 Wound token. If the enemy unit is Suppressed but not Panicked, it gains 1 Immobilize token."},"Force Enhanced Defense|5":{"t":"This unit gains SHIELDED 1. At the start of this unit's Activation, it may flip up to 1 of its inactive Shield tokens."},"Force Guidance|5":{"t":"Choose up to 2 allied units within of this unit. Each chosen unit gains 1 Surge token."},"Force Pike Warrior|15":{"m":1,"t":"Add 1 Force Pike Warrior miniature. Add 1 Force Pike Warrior miniature. When this unit makes an Attack action, When this unit makes a Move action, you may flip this card before the Declare you may flip this card before placing Defenders step. the Movement Tool.","w":"FORCEPIKE FORCEPIKE OVERRUN 1. SUPPRESSIVE SUPPRESSIVE"},"Force Push|40":{"t":"Choose an enemy Trooper unit within of this unit. The chosen unit makes a speed- 1 Move, even if it is Engaged. You resolve this Move."},"Force Reflexes|5":{"t":"> This unit gains 1 Dodge token."},"Forest Dwellers|3":{"t":"This unit gains Scout 1. At the start of the first Activation PHASE. this unit gains 1 Dodge token."},"Fragmentation Grenades|5":{"t":"While this weapon is in the Attack Pool, this unit gains \": \".","w":"FRAG GRENADE"},"Frenzied Gunner|5":{"t":"When this unit makes a Ranged attack, during the form ATTAck Pool step, you may roll 1 red defense die. On a blank result, add 1 white attack die to the Attack Pool. On a result, add 1 black die to the Attack Pool. On a ^7 result, add 1 red die to the Attack Pool."},"Frontline Commander|8":{"t":"While within of this unit, allied Trooper units gain DAUNTLESS.","w":"This unit gains AID: Trooper UNIT, INDOMITABLE, SPUR, and TACTICAL 1."},"Full Beskar Armor|10":{"t":"Mandalorian Hunter only. This unit gains [DEFENSE SURGE]: [BLOCK]."},"GALAAR-15 Carbines|5":{"t":"Mandalorian Warriors only (or a unit with one of the clan affiliation icons printed on the card).","w":"GALAAR-15 Carbine"},"GALAAR-15 Carbine|0":{"t":"Mandalorian Leader or Mandalorian Hunter only.","w":"GALAAR-15 Carbine"},"GALAAR-90 Sniper Rifle|35":{"m":1,"t":"[SPECIAL FORCES] or [SUPPORT] Mandalorian Trooper only. Add 1 GALAAR-90 Sniper miniature.","w":"GALAAR-90 Sniper Rifle Lethal 1"},"GALAAR-90 Sniper Rifle|5":{"t":"Mandalorian Leader or Mandalorian Hunter only. This unit gains Sharpshooter 1.","w":"GALAAR-90 Sniper Rifle High Velocity. Pierce 1"},"Gang Boss|10":{"t":"This unit gains Command VEHICLE 2. Only units may benefit from this unit's","w":"Command VEHICLE X keyword."},"Gar Saxon|45":{"m":1,"t":"\"7NO # Add 1 Gar Saxon miniature. This unit gains Compel. LEADER.","w":"GALAR-90 SNIPER RIFLE HIGH VELOCITY. LETHAL 1"},"General Grievous|36":{"m":1,"t":"B1 BATTLE DROIDS OR IG- 100 MAGNAGUARD ONLY. Add 1 General Grievous miniature. This unit loses AI and gains 1 upgrade icon. When this unit attacks, during the Form Attack Pool step, you may upgrade up to 3 of its attack dice. If you do, this unit gains 1 Suppression token. LEADER. SIDEARM: MELEE, RANGED.","w":"TROPHY LIGHTSABERS CR/TICAL 1. IMPACT 1. PIERCE 1"},"General Weiss|5":{"t":"GROUND VEHICLE ONLY, This unit gains ARSENAL 2","w":"and FIELD Commander."},"General of the Republic|5":{"t":"This unit gains 1 @ upgrade slot. This unit gains BOLSTER 2,","w":"DIRECT: CLONE TROOPER, and INSPIRE 1."},"Geonosian Warrior Squad|51":{"m":5,"t":"Add 5 Geonosian Warriors miniatures This unit gains Indomitable. This unit has this keyword even if these miniatures are defeated. This unit is in cohesion if all miniatures are within of the unit leader instead of within. This unit has this rule even if these miniatures are defeated. This unit cannot be Deploy ed or issued Orders using the TRANSPORT keyword."},"Geonosian Warrior|11":{"m":1,"t":"Add 1 Geonosian Warrior miniature."},"Gideon Hask|29":{"m":1,"t":"IMPERIAL SPECIAL FORCES OR TROOPER ONLY. Add 1 Gideon Hask miniature. LEADER. This unit increases its By 1. This unit gains COORDINATE: TROOPER.","w":"GIDEON's E-11"},"Gnasp Bombardier|20":{"t":"RADDAUGH GNASP FLUTTERCRAFT ONLY.","w":"THERMAL DETONATORS overrun 2. SUPPRESSIVE"},"Gnasp Gunner|15":{"t":"RADDAUGH GNASP FLUTTERCRAFT ONLY.","w":"HEAVY BOWCASTER $1-3 FIXED: REAR. IMPACT 1. PIERCE 1"},"Go For Broke|5":{"t":"During the Remove Tokens step, if this unit has 1 or more Suppression tokens, it may choose to not remove Suppression tokens. If it does not remove any Suppression token, choose 1 green token on this unit. The chosen token is not removed."},"Governor Pryce|5":{"t":"This unit gains FIELD Commander. >Choose an allied Trooper unit within of this unit. The chosen unit gains 1 Aim token and 1 Suppression token."},"Grappling Hooks|2":{"t":"","w":"This unit gains EXPERT CLIMBER ."},"Grogu|17":{"t":"TROOPER MERCENARY: COUNTERPART: DIN DJARIN HUNTED Latent Power SMALL"},"Guild Member|8":{"t":"This unit gains Bounty. When this unit attacks a unit that has 1 or more Bounty tokens, during the Form Attack Pool step, this unit gains 1 Aim token. When this unit defends against an attack made by a unit that has 1 or more Bounty tokens, during the Form Attack Pool step, this unit gains 1 Dodge token."},"HH-12 Stormtrooper|22":{"m":1,"t":"Add 1 HH-12 Stormtrooper miniature.","w":"HH-12 Rocket LAUNCHER h-2 CUMBERSOME. Impact 3"},"HQ Uplink|10":{"t":"During the issue ORDERs step of the Command PHASE, you may [TAP] this card. If you do, this unit may issue an Order to itself."},"Hacked Comms Unit|5":{"t":"During the issue ORDERs step of the Command Phase, after an enemy unit within of this unit is issued an Order, this unit may issue an Order to itself."},"Han Solo|0":{"m":1,"t":"LEADER. Add 1 Han Solo miniature. This miniature has TouGH. This unit gains GUNSLINGER and INDEPENDENT: AIM 1. Only this miniature may add weapons to the Attack Pool when using Gunslinger.","w":"HAN's DL-44 Blast ER LETHAL 1"},"Hatred|8":{"t":"This unit may suffer up to 3 Wounds. When this unit makes a Melee attack, it may upgrade 1 of its attack dice for each Wound token it has."},"Heavy Aqua Droid|28":{"m":1,"t":"Add 1 Heavy Aqua Droid miniature.","w":"HEAVY Blast ER IMPACT 2"},"Heavy Arm Cannon|20":{"t":"SUPER TACTICAL COMMAND DROID ONLY.","w":"HEAVY ARM CANNON $1-2 SUPPRESSIVE"},"Heavy Blaster Pistol|5":{"t":"IMPERIAL AGENT OR IMPERIAL OFFICER ONLY. This unit gains SHARPSHOOTER 1 and TARGET 1.","w":"HEAVY Blast ER PISTOL LETHAL 1. LONG SHOT"},"Heavy Blaster Pistol|8":{"t":"REBEL AGENT OR REBEL OFFICER ONLY. This unit gains Arsenal 2.","w":"HEAVY Blast ER PISTOL LETHAL 1"},"Heavy Laser Cannon|10":{"t":"","w":"HEAVY LASER CANNON FIXED: FRONT. Impact 3"},"Heavy Laser Retrofit|7":{"t":"","w":"HEAVY LASER CANNON CRITICAL 1"},"Helping Hand|5":{"t":"When another allied Trooper unit within of this unit would make a Move action, you may [TAP] this card. If you do, the allied unit instead makes a Jump 1 action and gains 1 Dodge token. At the end of this unit's Activation, ready this card."},"Herbal Medicine|10":{"t":"Choose an allied Trooper unit within and in LOS. Remove 1 Wound from or restore 1 defeated miniature to the chosen unit."},"High Speed Tracking|3":{"t":"When this unit attacks a Flying Vehicle unit during the Form Attack Pool step of that attack, that Attack Pool gains Blast."},"High-Energy Shells|8":{"t":"CYCLE.","w":"HIGH-ENERGY SHELLS h-2% FIXED: FRONT. CRITICAL 1. HIGH VELOCITY"},"High-Speed Tracking|3":{"t":"When this unit attacks a Flying Vehicle unit during the form Attack Pool step of that attack, that Attack Pool gains BLAst."},"Hit the Dirt|3":{"t":"Units may equip this card even if they do not have a upgrade slot on their Unit Card. When this unit defends against a Ranged attack, during the Apply Dodge and Cover step, you may [TAP] this card. If you do, this unit rolls red defense dice instead of white defense dice when rolling its Cover Pool for this attack."},"Hope|3":{"t":"This unit gains INSPIRE 1."},"Hotshot Pilot|8":{"t":"","w":"This unit gains SHARPSHOOTER 1."},"Hound & Grizzer|8":{"t":"LAAT/LEPATROL TRANSPORT ONLY. This unit gains OBSERVE 4."},"Hunter|0":{"m":1,"t":"Add 1 Hunter miniature. LEADER. >Choose a non- or non- enemy Trooper unit within and in LOS. Roll 1 black attack die. On a or result, that unit suffers 1 Wound."},"IG-100 MagnaGuard Pilot|10":{"t":"This unit gains IMMUNE: MELEE PiIERcE. This unit's weapons gain Scatter."},"IG-100 MagnaGuard|22":{"m":1,"t":"Add 1 IG- 100 MagnaGuard miniature."},"Iden's ID10 Seeker Droid|0":{"t":"droid Trooper 》OBSERVE1 COUNTERPART: Iden Versio Recharge 1 SHIELDED 1 SMALL","w":"ELECTRO-SHOCK"},"Impact Grenades|3":{"t":"","w":"IMPACT GRENADE IMPACT 4"},"Imperial Comms Technician|10":{"m":1,"t":"Add 1 Imperial Comms Technician miniature This unit gains 1 upgrade icon. This unit must equip at least 1 ( upgrade."},"Imperial Dark Trooper|28":{"m":1,"t":"Add 1 Imperial Dark Trooper miniature."},"Imperial Hammers Elite Armor Pilot|10":{"t":"This unit gains: *."},"Imperial March|6":{"t":"Only. Units may equip this card even if they do not have a upgrade slot on their unit card. When this unit makes a second Move action during its Activation, increase its Speed by 1 during that Move action. Additionally, when this unit makes a Move action during its Activation, you may [TAP] this card. If you do, this unit gains CHARGE until the end of its Activation."},"Imperial Officer|17":{"m":1,"t":"Add 1 Imperial Officer miniature. LEADER. This unit increases its by 1. This unit gains Inspire 1."},"Imperial Probe Droid|10":{"m":1,"t":"Add 1 Imperial Probe Droid miniature. If this unit is a unit, it gains 1 upgrade icon. When this unit declares an attack against an. enemy unit that has 1 or more Observation tokens, during the Declare Defenders step, you may spend 1 of those Observation tokens and this card. If you do, this unit gains 1 Aim token. At the start of each End Phase, ready this card.","w":"NONCOMBATANT."},"Imperial TIE Pilot|8":{"t":"This unit increases its maximum Speed by 1."},"Imperial Tie Pilot|8":{"t":"This unit increases its maximum Speed by 1."},"Improvised Orders|5":{"t":"During the Activation Phase, after you draw an Order token from your Order Pool, you may [TAP] this card. If you do, draw a second order token from your Order Pool and choose 1 of the drawn Order tokens to use. Then shuffle the other Order token back into your Order Pool."},"Infantry Support|10":{"t":"When an allied Trooper unit within 3 of this unit is issued an Order, this unit may issue an Order to itself."},"Inquisitorius Training|5":{"t":"FIFTH BROTHER OR SEVENTH SISTER ONLY. This unit gains Demoralize 1. When an enemy unit within exhausts a upgrade, you may roll a red defense die. On a 10 result, cancel that upgrade's effect. The upgrade remains exhausted."},"Insatiable Curiosity|8":{"t":"EWOK SLINGERS OR EWOK SKIRMISHERS ONLY. > This unit may [TAP] this card to choose an enemy Trooper unit in base contact with this unit's unit leader. If the chosen unit has 1 or more or upgrades equipped, discard 1 of those non- unique or limited upgrades. Then this unit suffers 1 Wound."},"Inspiring Presence|5":{"t":"Allied units within of this unit may use its when checking if they are Panicked. This range can be reduced by other effects"},"Into the Fray|4":{"t":"During the Activation PHASE, when an enemy unit starts its Activation within of this unit this unit may gain 1 Surge token."},"Jedi Consular|8":{"t":"JEDI KNIGHT OR JEDI KNIGHT GENERAL ONLY. This unit gains 1 upgrade slot and STEADY.","w":"Force BLAST BLAST. IMPACT 2"},"Jedi Guardian|10":{"t":"JEDI KNIGHT OR JEDI KNIGHT GENERAL ONLY. This unit gains CHARGE and: *. This unit's Melee Weapons gain LETHAL 1."},"Jedi Guardian|22":{"m":1,"t":"Add 1 Jedi Guardian miniature. This unit gains CHARGE. LEADER. SIDEARM: MELEE, RANGED.","w":"LIGHTSABER Impact 2. Pierce 1"},"Jedi Mind Trick|5":{"t":">Choose a non- non- enemy Trooper unit within of this unit. The chosen unit gains 2 Suppression tokens."},"Jedi Negotiator|5":{"t":"JEDI KNIGHT OR JEDI KNIGHT GENERAL ONLY. This unit gains 1 upgrade slot.","w":"FORCE SHOVE $1-2 BLAST. SPRAY. SUPPRESSIVE"},"Jedi Training, Force Adept|5":{"t":"JEDI Knight or Jedi KNIGHT GENERAL ONLY. This unit gains Jump 2 and 1 upgrade slot. When this unit would x 1 or more upgrades, those upgrades instead."},"Jedi Training, Master Duelist|8":{"t":"JEDI Knight or JEDI KNIGHT GENERAL ONLY. If this unit has BLock, it gains Outmaneuver. If it does not, this unit gains BLock instead. This unit's Melee weapons gain Critical 1. This unit gains Jump 1."},"Jedi Training, Peacekeeping Mission|8":{"t":"JEDI Knight or JEDI KNIGHT","w":"GENERAL ONLY. This unit gains PREPARED Position, RELIABLE 2, and SENTINEL."},"Jedi Training, Tactical Acumen|8":{"t":"Jedi Knight or Jedi KNIGHT GENERAL ONLY. This unit gains Guidance: TROOPER"},"Jedi Training|5":{"t":"JEDI KNIGHT OR JEDI KNIGHT GENERAL ONLY. This unit gains Jump 2 and 1 upgrade slot. When this unit would 1 or more upgrades, those upgrades instead,"},"Jedi Training|8":{"t":"JEDI KNIGHT OR JEDI KNIGHT GENERAL ONLY. If this unit has Block, it gains Outmaneuver. If it does not, this unit gains Block instead. This unit's Melee Weapons gains CRITICAL 1. This unit gains JUMP 1."},"Jetpack Rockets|10":{"t":"Mandalorian Trooper only.","w":"Jetpack Rockets Anti-Materiel 4. Impact 4"},"Jetpack Rockets|5":{"t":"","w":"JETPACKROCKETS 3-4 BLAST. Impact 1"},"Jyn Erso|22":{"m":1,"t":"GUERILLA TROOPERS, REBEL Command OS. OR REBEL TROOPERS ONLY. Add 1 Jyn Erso miniature. This unit gains DANGER SENSE 2, DAUNTLESS, and gains 1 upgrade icon. LEADER. SIDEARM: MELEE, RANGED.","w":"REBELLIOUS 2- SUPPRESSIVE"},"Jyn's SE-14 Blaster|10":{"t":"K-2S0 0NLY. If you include Jyn Erso in your army, reduce this card's points by 5.","w":"SE-14 Blast ER Pierce 1. SUPPRESSIVE"},"KX-Series Security Droids|18":{"m":2,"t":"Add 2 KX-Series Security Droid miniatures.","w":"OPPRESS IMPACT 1"},"Katarn Pattern Armor|0":{"t":"When this unit would suffer 1 or more Wounds from a non- Melee attack, you may [TAP] this card. If you do, this unit suffers 1 Wound instead."},"Ki-Adi-Mundi|25":{"m":1,"t":"Add 1 Ki-Adi-Mundi miniature. LEADER. SIDEARM: MELEE, RANGED. This unit gains IMMUNE: MELEE PIERCE. Choose another allied unit within This unit and the chosen unit may each remove up to 1 Suppression token. For each Suppression token removed in this way, this unit gains 1 Surge token.","w":"MUndI'S LIgHtSABER IMPACT 2. PIERCE 1"},"Kraken|30":{"m":1,"t":"Add 1 Kraken miniature. LEADER. This unit gains 1 upgrade icon. This unit loses Al. When this unit attacks, it may upgrade 1 attack die for each miniature from this unit that was previously defeated.","w":"KRAKEN'S Blast ER"},"Lead By Example|8":{"t":"This unit gains Inspire 2."},"Lead by Example|8":{"t":"This unit gains Inspire 2"},"Lightsaber|0":{"t":"JEDI KNIGHT OR JEDI KNIGHT GENERAL ONLY. This unit gains Block.","w":"LIGHTSABER CRITICAL 1. IMPACT 2. PIERCE 1"},"Limiter Override|5":{"t":"SUPER TACTICAL COMMAND DROID ONLY. >Choose another allied unit that has the A/keyword within 2 of this unit. Choose and resolve 1 of the following effects: Remove up to 3 Suppression tokens or up to 1 Immobilize token from the chosen unit. The chosen unit gains 1 Aim token or 1 Dodge token. Ready 1 of the chosen unit's exhausted. Upgrade Cards."},"Linked Targeting Array|5":{"t":"EMPLACEMENT TROOPER OR VEHICLE ONLY. This unit gains TARGET 1."},"Logistical Prowess|0":{"t":"At the start of this unit's Activation, it may remove any number of tokens from this card to gain the matching tokens. When this unit chooses itself as part of a CALCULATE OpDS action, instead of gaining 1 Aim token and 1 Dodge token, this card may gain 1 Surge token, and 1 Aim token or 1 Dodge token instead.","w":"CACHE: AIM 1, Dodge 1."},"Lok Durd|9":{"t":"This unit loses Al: attack. > This unit's Weapons gains Suppressive until the end of its Activation."},"Long Gun Wookiee|26":{"m":1,"t":"Add 1 Long Gun Wookiee miniature.","w":"LONG GUN SUPPRESSIVE"},"Long Rifle Pirate|20":{"m":1,"t":"Add 1 Long Rifle Pirate miniature.","w":"LONG RIFLE LETHAL 1"},"Luke Skywalker|25":{"m":1,"t":"REBEL TROOPERS OR REBEL VETERANS ONLY. Add 1 Luke Skywalker miniature. This unit increases its < @ by 1 and gains 1 upgrade icon. When this unit attacks, after the effect is resolved, you may choose an allied unit within. The chosen unit removes up to 2 Suppression tokens. LEADER. SIDEARM: MELEE","w":"ANAKIN's LIGHTSABER CR/TICAL 1. IMPACT 1. PIERCE 1"},"Lying In Wait|5":{"t":"TROOPER UNIT WITH INFILTRATE OR PREPARED POSITION ONLY. While this unit does not have an Order token,","w":"it has Low PROFILE."},"Lying in Wait|5":{"t":"TROOPER unit with INFILTRATE OR PREPARED Position only While this unit does nothayean Order token,","w":"it has Low Profile,"},"M-45 Ion Blaster|28":{"t":"X-34 LANDSPEEDER 0NLY","w":"M-45 ion Blast ER FIXED: FRONT. CRITICAL 1. IMPACT 1. ION 1"},"MO/DK Power Harpoon|0":{"t":"","w":"Mo/Dk Power HARPooN $1-2 FIXED: REAR. IMPACT 1. Tow CABLE"},"MPL-57 Barrage Trooper|22":{"m":1,"t":"Add 1 MPL-57 Barrage Trooper miniature. CYCLE.","w":"SCATTER GUN E-L BLAST. IMPACT 2"},"MPL-57 Ion Trooper|27":{"m":1,"t":"Add 1 MPL-57 Ion Trooper miniature.","w":"MPL-57IoN Blast ER CRITICAL 1. IMPACT 1. ION 1"},"Mace Windu|35":{"m":1,"t":"Add 1 Mace Windu miniature. LEADER. SIDEARM: MELEE, RANGED. This unit gains Compel: A Trooper and IMMUNE: MELEE PIERCE.","w":"WINDU'S LIGHTSABER IMPACTZ. Pierce 1"},"Mag-Det Enforcer|16":{"m":1,"t":"Add 1 Mag-Det Enforcer miniature.","w":"MAG-DETPACK BLAST. IMPACT 3"},"Mandalorian Combat Shields|10":{"t":"This unit gains SHIELDED 2"},"Mandalorian Initiate Squad|45":{"m":4,"t":"Add 4 Mandalorian Initiate miniatures. This unit gains INDOMITABLE. This unit has this keyword even if these miniatures are defeated. This unit is in cohesion if all miniatures in the unit are within of the unit leader instead of within. This unit has this special rule even if these miniatures are defeated. This unit cannot be Deploy ed or issued Orders using the TRANSPORT keyword."},"Mandalorian Super Commando|24":{"m":1,"t":"MANDALORIAN SUPER Command OS ONLY. Add 1 Mandalorian Super Commando miniature. This unit gains CACHE: surge 2. This unit has this keyword even if this miniature is defeated."},"Mark II Medium Blaster|21":{"t":"X-34 LANDSPEEDER 0NLY.","w":"MARK II MEDIUM Blast ER FIXED: FRONT"},"Mertalizer Dark Trooper|30":{"m":1,"t":"Add 1 Mertalizer Dark Trooper miniature.","w":"MERTALIZER SUPPRESSIVE"},"Mertalizer|30":{"m":1,"t":"Add 1 Mertalizer Dark Trooper miniature.","w":"MERTALIZER SUPPRESSIVE"},"Micro-Grenade Launcher|22":{"m":1,"t":"Mandalorian Trooper only. Add 1 Micro-Grenade Launcher Mandalorian miniature. Cycle.","w":"Micro-Grenade Launcher Blast. Impact 1"},"Missile Pod Rocket Droid|24":{"m":1,"t":"B2 SUPER ROCKET BATTLE B2 SUPER ROCKET BATTLE DROIDS ONLY. DROIDS ONLY. Add 1 Missile Pod B2 Super Rocket Battle Add 1 Missile Pod B2 Super Rocket Battle Droid Miniature. Droid Miniature.","w":"an TI- Infantry MISSILE PoDS 1-2 an TI- Armor MISSILEPoDS ANTI-PERSONNEL 2. SCATTER Anti-Materiel 3. Impact 3"},"Mission Objective|6":{"t":"When this unit attacks an enemy unit that is holding or Contesting 1 or more Objective tokens, during the REROLL ATTACK dice step, you may [TAP] this card. If you do, this unit rerolls 1 attack die. At the start of this unit's Activation, ready this card."},"Mo/Dk Power Harpoon|0":{"t":"","w":"MO/DKPOWERHARPOON 1-2 FIXED: REAR. IMPACT 1. TOW CABLE"},"Mobility Upgrade|8":{"t":"SUPER TACTICAL COMMAND DROID ONLY. This unit gains Scale and STEADY."},"Mortar Clone Trooper|20":{"m":1,"t":"CLONE TROOPER INFANTRY OR CLONE TROOPER Marks Men ONLY. Add 1 Mortar Clone Trooper miniature.","w":"MORTAR CRITICAL 1. CUMBERSOME. SUPPRESSIVE"},"Nose-Mounted Flamethrower|15":{"t":"","w":"FLAMETHROWER FIXED: FRONT. BLAST. SPRAY"},"Nose-Mounted Ion Blaster|30":{"t":"","w":"ION Blast ER FIXED: FRONT. CRITICAL 1. IMPACT 2. ION 1"},"Nose-Mounted Laser Cannon|15":{"t":"","w":"LASER CANNON FIXED: FRONT. CRITICAL 1"},"OOM-Series Battle Droid|8":{"m":1,"t":"Add 1 OOM-Series Battle Droid miniature. LEADER. When this unit uses Coordinate it can issue an Order to a unit within instead. of within"},"OOM-Series Droid Pilot|7":{"t":"This unit gains Coordinate:","w":"DROID TROOPER."},"Obi-Wan Kenobi|25":{"m":1,"t":"Add 1 Obi-Wan Kenobi miniature. This unit gains IMMUNE: PIERCE. When this unit defends against a Ranged attack, during the Reroll Defense Dice step, you may [TAP] this card. If you do, this unit rerolls all of its defense dice. LEADER. SIDEARM MELEE, RANGED","w":"KENOBI's LIGHTSABER CRITICAL 1. IMPACT 1. PIERCE 1"},"Offensive Push|6":{"t":">During its next Move action this Activation, this unit gains Tactical 1."},"Offensive Stance|5":{"t":"This card may only be equipped by a unit This card may only be equipped by a unit that has 1 or more upgrade icons. that has 1 or more upgrade icons. At the start of this unit's Activation, At the start of this unit's Activation, it may flip this card. it may flip this card. When this unit makes a Dodge action, it gains When this unit makes an Aim action, it gains 2 Dodge tokens instead of the normal 1. 2 Aim tokens instead of the normal 1. This unit cannot spend Aim tokens. This unit cannot spend Dodge tokens."},"Offensive/Defensive Stance|5":{"t":"This Card may only be equipped bya unit This card may only be equipped by a unit that has I or more upgrade icons. that has or more Upgrade icons. At the start of this unit's Activation, At the start of this unit's Activation, it may flip this card. it may flip this card. When this unit makes a Dodge action, it gains When this unit makes an Aim action, it gains 2 Dodge tokens instead of the normal 1. 2 Aim tokens instead of the normal 1. This unit cannot spend Aim tokens. This unit cannot spend Dodge tokens."},"Omega|10":{"t":"TROOPER MERCENARY: COUNTERPART: THE BAD BATCH I'M part of the SQUAD TOO","w":"ZYGERRIAN ENERGY BOW"},"On The Hunt|6":{"t":"When this unit is attacking a Trooper unit that has 1 or more Wound tokens, during the roll ATTAck dice step, this unit may gain 1 Aim token."},"On the Hunt|6":{"t":"When this unit is attacking a Trooper unit that has 1 or more Wound tokens, during the Roll Attack Dice step, this unit may gain 1 Aim token."},"Onboard Comms Channel|10":{"t":"This unit gains Coordinate: Trooper."},"Onward to Victory|10":{"t":"At the start of the Activation Phase, you may [TAP] this card. If you do, at the start of the next EN Phase, discard this card. While this card is exhausted, each time an enemy unit is defeated, after the effect is resolved, 1 allied Trooper unit may make a speed- 1 Move."},"Optimized Task Flow|8":{"t":"550 SUPER TACTICAL COMMAND DROID ONLY. This unit gains Direct: A/ UNIT."},"Outer Rim Speeder Jockey|10":{"t":"This unit gains Cover 1."},"Overcharged Blaster Packs|3":{"t":"OLTS When this unit attacks, during the Form Attack Pool step, you may [TAP] this card. If you do, that Attack Pool gains","w":"ANTI-PERSONNEL 2 and OVERWHELM."},"Overcharged Generator|3":{"t":"When this unit makes an attack with a Ranged Weapon that has Fixed, during the form ATTAck Pool step you may [TAP] this card. If you do, add 1 black attack dice to the Attack Pool and the Attack Pool gains Impact 1."},"Overclock|5":{"t":"SUPER TACTICAL COMMAND DROID ONLY. >Choose another allied unit that has the Al keyword within of this unit. The chosen unit makes a speed- 2 Move, then gains 1 Immobilize token."},"Overwatch|4":{"t":"This unit gains SENTINEL."},"P13-M Disruptor Soldier|22":{"m":1,"t":"PYKE SYNDICATE FOOT SOLDIERS ONLY. Add 1 P13-M Disruptor Soldier miniature.","w":"P13-M DISRUPTOR IMPACT 1"},"PK-Series Worker Droid|22":{"m":1,"t":"Add 1 PK-Series work er Droid miniature.","w":"Noncombatant . This unit gains > REPAIR 1: CAPACITY 2."},"PK-series Worker Droid|22":{"m":1,"t":"Add 1 PK-Series work er Droid miniature.","w":"NONCOMBATANT. This unit gains >REPAIR 1: CAPACITY 2,"},"Paz Vizsla|40":{"m":1,"t":"Add 1 Paz Vizsla miniature. Leader. This unit gains This Is the Way: Aim 1.","w":"Repeating Blaster Overwhelm"},"Personal Combat Shield|10":{"t":"人MANDALORIAN TROOPER OR ^ MANDALORIAN TROOPER ONLY. This unit gains SHIELDED 1 and RECHARGE 1. During the End Phase, if this unit did not flip any active Shield tokens this Round, it may flip up to 1 of its inactive Shield tokens."},"Pintle-Mounted DLT-19|14":{"t":"TX-225 GAVw 0ccUPIER TANK ONLY.","w":"DLT-19 Blast ER RIFLE IMPACT 1"},"Pintle-Mounted RT-97C|10":{"t":"TX-225 GAVw 0ccUPIER TANK ONLY.","w":"RT-97C Blast ER RIFLE"},"Pirate Captain|5":{"t":">Choose 1 unit within of this unit. The chosen unit removes 1 Suppression token or gains 1 Dodge token."},"Platoon Commander|8":{"t":"During Setup, choose 1 allied Trooper unit. The chosen unit gains RETINUE: IMPERIAL AGENT. While this unit is Engaged, it gains: and: if it does not have it.","w":"This unit gains SHARPSHOOTER 1."},"Plo Koon|22":{"m":1,"t":"Add 1 Plo Koon miniature. LEADER. SIDEARM: MELEE, RANGED. When this unit defends against an attack, you may [TAP] this card during the Modify Dice step. If you do, cancel up to 2 results. At the start of this unit's Activation, ready this card. This unit gains IMMUNE: MELEE Pierce.","w":"PLO KOON'S LIGHTSABER IMPACT 2. PIERCE 1"},"Plo Koon|9":{"t":"> This unit gains AGILE 2 until the end of its Activation."},"Portable Scanner|6":{"t":"This unit gains TAKE Cover 1. B1BATTLE DROIDS units can equip this card even though they do not have a upgrade slot."},"Prepared Supplies|5":{"t":"","w":"CACHE: DODGE 1."},"Programmed Loyalty|5":{"t":"This unit can only be issued Orders by a unit. This unit gains RETINUE:"},"Protector|5":{"t":"When this unit uses Guardian X. you may [TAP] this card to cancel ☆ results with Guardian X as if they were * results. Ready this card during the EN PHASE."},"Proton Charge Saboteur|14":{"m":1,"t":"Add 1 Proton Charge Saboteur miniature. When this weapon is added to an Attack Pool, other Ranged weapons in that Attack Pool gain Assault 1.","w":"PROTON CHARGE BLAST. IMPACT 6"},"Proven Tactician|10":{"t":"Increase this unit's by 1. While within of this unit, allied units","w":"gain REINFORCEMENTS . This unit gains QUICK THINKING and EXEMPLAR."},"Pyke Syndicate Capo|18":{"m":1,"t":"PYKE SYNDICATE FOOT SOLDIERS ONLY. Add 1 Pyke Syndicate Capo miniature. LEADER. This unit increases its by 1 and gains","w":"INDEPENDENT: surge 1."},"Pyke Syndicate Crew|5":{"t":"This unit loses the X Affiliation and gains the Affiliation. At the start of the Activation Phase, this unit gains 1 Aim token or 1 Dodge token if there are 1 or more other allied units within i of this unit."},"Pyke Syndicate Foot Soldier Squad|38":{"m":5,"t":"PYKE SYNDICATE FOOT SOLDIERS ONLY. Add 5 Pyke Syndicate Foot Soldier miniatures. This unit gains INDOMITABLE and 1 upgrade icon. This unit is in cohesion if all miniatures in the unit are within of the unit leader instead of This unit has these rules even if these miniatures are defeated."},"Pyke Syndicate Foot Soldier|9":{"m":1,"t":"PYKE SYNDICATE FOOT SOLDIERS ONLY. Add 1 Pyke Syndicate Foot Soldier miniature. This unit gains Cache: Aim 1. This unit has this keyword even if this miniature is defeated."},"R4 Astromech|9":{"m":1,"t":"Add 1 R4 Astromech miniature.","w":"Noncombatant . This unit gains > REPAIR 1: CAPACITY 2."},"R5 Astromech Droid|8":{"m":1,"t":"Add 1 Astromech Droid miniature.","w":"Noncombatant . > REPAIR 1: CAPACITY 2."},"RPS-6 ARF Trooper|24":{"m":1,"t":"Add 1 RPS-6 ARF Trooper miniature.","w":"RPS-6 h-24 CUMBERSOME. Impact 2"},"RPS-6 Clone Trooper|23":{"m":1,"t":"CLONE TROOPER INFANTRY OR CLONE TROOPER Marks Men ONLY. Add 1 RPS-6 Clone Trooper miniature.","w":"RPS-6 Rocket LAUNCHER h-2 CUMBERSOME. Impact 2"},"RPS-6 MagnaGuard|32":{"m":1,"t":"Add 1 RPS-6 MagnaGuard miniature.","w":"RPS-6 h-2% CRITICAL 1. IMPACT 2"},"RPS-6 Rocket Gunner|21":{"t":"X-34 LANDSPEEDER 0NLY.","w":"RPS-6 Rocket LAUNCHER h-2 IMPACT 2"},"RT-97C Blaster Rifle|5":{"t":"","w":"RT-97C Blast ER RIFLE"},"RT-97C Stormtrooper|22":{"m":1,"t":"Add 1 RT-97C Stormtrooper miniature.","w":"RT-97C Blast ER RIFLE"},"Radiation Cannon B1 Battle Droid|16":{"m":1,"t":"Add 1 Radiation Cannon B1 Battle Droid miniature.","w":"RADIATION CANNON Poison 1"},"Raiding Party Leader|10":{"t":"This unit gains ALLIES OF Convenience and FIELD Commander. Allied X Vehicle units gain DEMORALIZE 1."},"Range Trooper|15":{"m":1,"t":"Add 1 Range Trooper miniature."},"Rebel Comms Technician|9":{"m":1,"t":"TROOPER ONLY, Add 1 Rebel Comms Technician miniature. This unit gains 1 ( upgrade icon. This unit must equip at least 1 upgrade."},"Rebel Marksman|16":{"m":1,"t":"Add 1 Rebel Marksman miniature. If this unit is not Engaged, choose an un engaged enemy Trooper unit in LOS and roll 1 red attack die. If the result is a ☆ or the chosen unit suffers 1 Wound and gains 1 Suppression token."},"Rebel Officer|16":{"m":1,"t":"Add 1 Rebel Officer miniature. LEADER. This unit increases its by 1 and gains","w":"INSPIRE 1."},"Rebel Trooper Captain|9":{"m":1,"t":"Add 1 Rebel Trooper Captain miniature. LEADER. This unit gains 1 upgrade icon. At the start of this unit's Activation, you may [TAP] this card. If you do, this unit cannot remove Suppression tokens or be Suppressed during this Activation."},"Rebel Trooper Specialist|8":{"m":1,"t":"Add 1 Rebel Trooper Specialist miniature. This unit gains 1 upgrade icon. This unit gains 1 Dodge token or 1 Surge token."},"Rebel Trooper Squad|40":{"m":5,"t":"Add 5 Rebel Trooper miniatures. This unit gains INDOMITABLE. This unit has this keyword even if these miniatures are defeated. This unit is in cohesion if all miniatures are within of the unit leader instead of within. This unit has this rule even if these miniatures are defeated. This unit cannot be Deploy ed or issued Orders using the Transport keyword."},"Rebel Trooper|7":{"m":1,"t":"Add 1 Rebel Trooper miniature."},"Rebel Veteran Squad|50":{"m":5,"t":"Add 5 Rebel Veteran miniatures. This unit gains INDOMITABLE. This unit has this keyword even if these miniatures are defeated. This unit is in cohesion if all miniatures are within of the unit leader instead of within. This unit has this rule even if these miniatures are defeated. This unit cannot be Deploy ed or issued Orders using the Transport keyword."},"Rebel Veteran|9":{"m":1,"t":"Add 1 Rebel Veteran miniature."},"Recon Intel|8":{"t":"This unit gains Scout 1."},"Reluctant Hero|10":{"t":"When this unit makes an Attack action, during the form attack Pool step, 1 of its Attack Pools gains CRITICAL 1 for each Suppression token it has. This unit gains INFILTRATE","w":"and RELENTLESS."},"Repeating Blaster|25":{"t":"REBEL AGENT OR REBEL OFFICER ONLY. Reduce this unit's maximum Speed by 1 This unit gains Precise 2.","w":"REPEATINGBLASTER E-L CRITICAL 1. IMPACT 1. LONG SHOT"},"Rook Kast|25":{"m":1,"t":"\"人7NO # Add 1 Rook Kast miniature. This unit gains RETINUE: #","w":"LEADER."},"Rook Kast|35":{"m":1,"t":"MANDALORIAN SUPER Command OS ONLY. Add 1 Rook Kast miniature. LEADER. This unit gains RETINUE: MAUL.","w":"RoOK's Blast ER PiSTOLS 2-"},"Ryder Azadi|5":{"t":"When this unit makes a Move, you may [TAP] this card to increase or decrease its maximum Speed by 1."},"SHUKUR-05 Repeater|28":{"m":1,"t":"Mandalorian Trooper only. Add 1 SHUKUR-05 Mandalorian miniature.","w":"SHUKUR-05 Repeater Overwhelm"},"SM-9 Frag Launcher|40":{"m":1,"t":"Add 1 SM-9 Frag Launcher Dark Trooper miniature.","w":"SM-9 FRAG LAUNCHER BLAST. IMPACT 2. CYCLE"},"SX-21 Trooper|13":{"m":1,"t":"Add 1 SX-21 Trooper miniature.","w":"SX- 21 Scatter Blast ER IMPACT 1"},"Saber Throw|10":{"t":"When this unit makes an attack with this weapon, during the Form Attack Pool step, choose 1 of this unit's Melee weapons. The weapon dice for this weapon are equal to half of the chosen weapon's total dice, rounding up, and the Attack Pool gains the chosen weapon's weapon keywords.","w":"THROWN LIGHTSABER"},"Sabine Wren|25":{"m":1,"t":"\"7NO Add 1 Sabine Wren miniature. > If there are no allied Graffiti tokens on the battlefield, place 1 allied Graffiti token within and in LOS of this unit, touching a piece of non-area terrain.","w":"LEADER."},"Sabine's Combat Shield|5":{"t":"This unit gains REcHARGED 1 and Shielded 1. During the End Phase, if this unit did not flip any active Shield tokens this round, it may flip up to 1 of its inactive Shield tokens."},"Saxon's Combat Shield|10":{"t":"This unit gains SHIELDED 1 and Recharge 1 During the End Phase, if this unit did not flip any active Shield tokens this Round, it may flip up to l of its inactive Shield tokens."},"Saxon's Galar-90 Rifle|10":{"t":"","w":"GALAR-90 SNIPER RIFLE HIGH VELOCITY. LETHAL 1. LONG SHOT"},"Saxon's Jetpack Rockets|10":{"t":"CYCLE.","w":"JETPACK RoCKETS E-2% BLAST. IMPACT 2"},"Saxon's ZX Flame Projector|5":{"t":"","w":"ZXFLAME PROJECTOR BLAST. SPRAY. SUPPRESSIVE"},"Scatter Gun Enforcer|28":{"m":1,"t":"Add 1 Scatter Gun Enforcer miniature.","w":"Scatter GUN 2- PIERCE 1"},"Scatter Gun Trooper|22":{"m":1,"t":"Add 1 Scatter Gun Trooper miniature.","w":"SCATTER GUN 2- PIERCE 1"},"Secret Ingredients|5":{"t":"At the start of each Round, put 1 Aim token or 1 Dodge token on this card. At the start of this unit's Activation, it may remove any number of tokens from this card to gain an equal number of matching tokens. Additionally, after this unit uses Aid, it may remove 1 Suppression token."},"Security Detail|5":{"t":"","w":"This unit gains Guardian 2: IMPERIAL HIGH Command and RETINUE:"},"Seek and Destroy|5":{"t":"SUPER TACTICAL COMMAND DROID ONLY. This unit gains 1 upgrade slot.","w":"This unit gains DEMORALIZE 1, MARKSMAN, and TARGET 1."},"Seeker Droid|8":{"t":"IMPERIAL AGENT OR","w":"Imperial Officer ONLY. This unit gains RECHARGE 1, SHIELDED 1, and > OBSERVE 1."},"Seize the Initiative|5":{"t":"[COMMANDER] or [OPERATIVE] only. During the Issue Orders step of the Command Phase, you may [TAP] this card. If you do, this unit issues an Order to itself."},"Seventh Sister|30":{"m":1,"t":"Add 1 Seventh Sister miniature. This unit gains Demoralize 1. LEADER. SIDEARM: MELEE, RANGED.","w":"SPINNING LIGHTSABER 2- Impact 1. Pierce 1"},"Shaak Ti|22":{"m":1,"t":"This card can only be included in a army. LEADER. SIDEARM: MELEE, RANGED Add 1 Shaak Ti miniature. This unit gains Cache: Aim 1 and loses SELF-PRESERVATION. Allied ) units can issue this unit Orders, even if they do not have the same Affiliation. This unit gains Immune: Melee Pierce.","w":"new weapon Impact 2. Pierce 1"},"Shoretrooper Squad|52":{"m":5,"t":"Add 5 Shoretrooper miniatures. This unit gains INDOMITABLE. This unit has this keyword even if these miniatures are defeated. This unit is in cohesion if all miniatures are within of the unit leader instead of within. This unit has this rule even if these miniatures are defeated. This unit cannot be Deploy ed or issued Orders using the TRANSPORT keyword."},"Shoretrooper|10":{"m":1,"t":"Add 1 Shoretrooper miniature."},"Shriv Suurgav|10":{"t":"This unit gains FIELD Commander. >Choose an allied Trooper unit within of this unit. The chosen unit gains 1 Dodge token and may gain 1 Suppression."},"Situational Awareness|4":{"t":"This unit gains OUTMANEUVER."},"Sliced Comms|8":{"t":"SUPER TACTICAL COMMAND DROID ONLY. >Choose an enemy unit within and in LOS of this unit. The chosen unit gains 2 Suppression tokens. If the chosen unit has a faceup Order token, shuffle that Order token back into your opponent's Order Pool."},"Smoke Grenades|3":{"t":"During this unit's Activation, you may [TAP] this card. If you do, this unit makes a > SMOKE 1 action"},"Snowtrooper Squad|40":{"m":5,"t":"Add 5 Snowtrooper miniatures. This unit gains INDOMITABLE. This unit has this keyword even if these miniatures are defeated. This unit is in cohesion if all miniatures are within of the unit leader instead of within V. This unit has this rule even if these miniatures are defeated. This unit cannot be Deploy ed or issued Orders using the TRANSPORT keyword."},"Snowtrooper|8":{"m":1,"t":"Add 1 Snowtrooper miniature."},"Sonic Cannon Warrior|25":{"m":1,"t":"Add 1 Sonic Cannon Warrior miniature.","w":"SoNIC CANNON IMPACT 1. SCATTER"},"Sonic Charge Saboteur|17":{"m":1,"t":"Add 1 Sonic Charge Saboteur miniature. When this weapon is added to an Attack Pool, other Ranged weapons in that Attack Pool gain Assault 1.","w":"SONIC CHARGE BLAST. Impact 4. SUPPRESSIVE"},"Sonic Imploders|3":{"t":"","w":"SONIC IMPLODER SUPPRESSIVE"},"Spotter Uplink|3":{"t":"When another allied unit declares a Ranged attack against an enemy unit within and in LOS of this unit, if this unit is not in melee, the attacking unit gains SHARPSHOOTER 1."},"Squadron Leader|10":{"t":"During Setup, each allied unit with the same name as this unit gains a Squadron token. When an allied unit with a Squadron token within of this unit attacks, during the Reroll Attack Dice step, it may reroll 1 of its attack dice for each other allied unit within that has a Squadron token."},"Stormtrooper Captain|10":{"m":1,"t":"Add 1 Stormtrooper Captain miniature. This unit gains a upgrade icon. At the start of this unit's Activation, you may [TAP] this card. If you do, this unit cannot remove Suppression tokens or be Suppressed during this Activation.","w":"LEADER."},"Stormtrooper Marksman|11":{"m":1,"t":"Add 1 Stormtrooper Marksman miniature. If this unit is not Engaged, choose an un engaged enemy Trooper unit in LOS and roll 1 red attack die. If the result is a ☆ or the chosen unit suffers 1 Wound and gains 1 Suppression token."},"Stormtrooper Specialist|9":{"m":1,"t":"Add 1 Stormtrooper Specialist miniature. This unit gains a upgrade icon. >This unit gains 1 Aim token or 1 Surge token."},"Stormtrooper Squad|40":{"m":5,"t":"Add 5 Stormtrooper miniatures. This unit gains INDOMITABLE. This unit has this keyword even if these miniatures are defeated. This unit is in cohesion if all miniatures are within of the unit leader instead of within. This unit has this rule even if these miniatures are defeated. This unit cannot be Deploy ed or issued Orders using the TRANSPORT keyword."},"Stormtrooper|8":{"m":1,"t":"Add 1 Stormtrooper miniature."},"Strategic Programming|8":{"t":"0000 SUPER TACTICAL COMMAND DROID ONLy. This unit gains STRATEGIZE 1."},"Strict Orders|5":{"t":"During the Activation Phase, when an allied unit that has a faceup Order token starts its RALLY step, it may choose to remove 1 Suppression token instead of rolling dice."},"Strike Team Leader|8":{"t":"During Setup, this unit may choose an allied unit that has the same Affiliation Or Faction as this unit. At the start of each Activation Phase, the chosen unit gains 1 Aim token or 1 Dodge token if it is within of this unit. Additionally, the chosen unit may provide Backup to this unit."},"Strike and Fade|5":{"t":"Units may equip this card even if they do not have a upgrade slot on their unit card. After this unit makes an Attack action, you may [TAP] this card. If you do, this unit makes a Move action."},"Strong in the Force|5":{"t":"This card may only be equipped by a unit that has 1 or more upgrade icons.","w":"This unit gains INDEPENDENT: AIM OR Dodge."},"Stuck In|8":{"t":"At the end of this unit's Activation, if it is Contesting 1 or more POIs, this unit gains 1 Dodge token."},"Stun Baton|8":{"t":"IMPERIAL AGENT OR IMPERIAL OFFICER ONLY. This unit gains Demoralize 1.","w":"STUN BATON Immobilize 1"},"Super Commando Combat Shields|10":{"t":"MANDALORIANSUPER Command OS ONLY. This unit gains SHIELDED 2."},"Super Commando Gunslinger|30":{"m":1,"t":"MANDALORIAN SUPER Command OS ONLY. Add 1 Super Commando Gunslinger miniature.","w":"RAPID FIRE PISTOLS OVERWHELM"},"Super Commando Jetpack Rockets|8":{"t":"MANDALORIAN SUPER Command OS ONLY.","w":"JETPACKROCKETS $3-4 BLAST. CRITICAL 1. IMPACT 1"},"Super Commando Marksman|30":{"m":1,"t":"MANDALORIAN SUPER Command OS ONLY. Add 1 Super Commando Marksman miniature.","w":"DESIGNATED MARKSMAN 1-3 LETHAL 1"},"Superior Equipment|15":{"t":"When this unit defends against an enemy Ranged attack, upgrade 2 of its defense dice."},"T-21 Blaster Rifle|5":{"t":"","w":"T- 21 Blast ER RIFLE $1-3 CRITICAL 2"},"T-21 Special Forces Trooper|20":{"m":1,"t":"Add 1 T-21 Trooper miniature.","w":"T-21REPEATING Blast ER CRITICAL 2"},"T-21 Stormtrooper|20":{"m":1,"t":"Add 1 T-21 Stormtrooper miniature.","w":"T-21REPEATING Blast ER E-L Critical 2"},"T-21A Range Trooper|28":{"m":1,"t":"Add 1 T-21A Range Trooper miniature.","w":"T-21A REPEATING Blast ER SUPPRESSIVE"},"T-21B Shoretrooper|28":{"m":1,"t":"Add 1 T-21B Shoretrooper miniature.","w":"T-21B REPEATING Blast ER CRITICAL 1"},"T-7 Ion Snowtrooper|24":{"m":1,"t":"Add 1 T-7 Ion Rifle Snowtrooper miniature.","w":"T-7 ion RIFLE CRITICAL 1. IMPACT 1. ION 1"},"T-Series Tactical Droid Pilot|5":{"t":"This unit loses Al: ATTAck. This unit gains Field Commander."},"T-Series Tactical Droid|18":{"m":1,"t":"Add 1 T-Series Tactical Droid miniature. LEADER. SIDEARM: RANGED. This unit gains RELIABLE 1. This unit loses Al: attack.","w":"E-5 Blast ER RIFLE"},"T-series Tactical Droid|18":{"m":1,"t":"Add 1 T-Series Tactical Droid miniature. LEADER. SIDEARM: RANGED This unit gains RELIABLE 1. This unit loses Al: attack.","w":"E-5BLASTERRIFLE $1-3"},"Tank Hunting Munitions|3":{"t":"When this unit attacks, during the Form Attack Pool step, you may [TAP] this card. If you do, that Attack Pool gains","w":"ANTI-MATERIEL 2 and IMPACT 2."},"Targeting Relay|5":{"t":"SUPER TACTICAL COMMAND DROID ONLy. >Each enemy unit within and in LOS of this unit gains 1 Observation token."},"Targeting Scopes|4":{"t":"This unit gains Precise 1."},"Tech|0":{"m":1,"t":"Add 1 Tech miniature. This unit gains CACHE: AIM 1 Dodge 1,","w":"and TACTICAL 1."},"Tenacity|6":{"t":"When this unit makes a Melee attack, during the form ATTAck Pool step, if it has 1 or more Wound tokens or if it had 1 or more of its miniatures be defeated, it may add 1 red attack die to its Attack Pools.."},"Terror|6":{"t":"While this unit is not Engaged, when an enemy unit within and in LOS of of this unit makes a Ranged attack targeting another allied unit, the attacking unit gains 1 Suppression token after that attack is resolved."},"The Armorer|40":{"m":1,"t":"Add 1 The Armorer miniature. LEADEr. This unit increases its @ value by 1 and gains RELIABLE 2.","w":"HAMMER AND ToNGS PIERCE 1"},"The Darksaber (Gideon)|15":{"t":"This unit gains Demoralize 1 and IMMUNE: MELEE PIERCE.","w":"THE DARKSABER Impact 1. Pierce 1"},"The Darksaber (Maul)|0":{"t":"Treat this unit's rank as SIDEARM: MELEE, RANGED. This unit gains: and Cunning.","w":"THE DARKSABER Impact 2. Pierce 2"},"The Darksaber|10":{"t":"Bo-Katan Kryze only. Mandalorian Clans only. This unit gains Allies of Convenience and Immune: Pierce. Allied Mandalorian Trooper units gain Mandalorians Are Stronger Together.","w":"The Darksaber Impact 1. Pierce 1"},"The Darksaber|15":{"t":"This unit gains Demoralize 1 and IMMUNE: MELEE PIERCE.","w":"THEDARKSABER Impact 1. Pierce 1"},"The Darksaber|5":{"t":"This unit gains Dauntless and IMMUNE: MELEE PIERCE.","w":"THE DARKSABER IMPACT 1. PIERCE 1"},"Thermal Detonator|3":{"t":"REBEL AGENT OR REBEL OFFICER ONLY.","w":"THERMAL DET on at or BLAST. IMPACT 4"},"Tip of the Spear|8":{"t":"IMPERIAL AGENT OR IMPERIAL OFFICER ONLY. When this unit is issued an Order an allied unit within may remove up to 1 Suppression token. This unit gains Aip: TROOPER UNIT,","w":"DIRECT: TROOPER UNIT, and TACTICAL 1."},"Tools of the Trade, Jetpack Rockets|0":{"t":"","w":"JETPACK RoCKETS h-E? ANTI MATERIEL 4. IMPACT 4"},"Tools of the Trade, Whipcord Launcher|0":{"t":"MANDALORIAN TROOPER OR MANDALORIAN TROOPER ONLY. Choose an enemy Trooper unit within and in LOS and this card. The chosen unit gains 2 Immobilize tokens and 2 Suppression tokens."},"Tranquility|10":{"t":"After another allied unit within of this unit Rallies, but before its make actions step, you may [TAP] this card. If you do, roll a number of white defense dice equal to this unit's For each and result rolled, this unit and the allied unit remove 1 Suppression token. When you would this card, you may instead it. If you do, roll red defense dice instead of white defense dice when resolving. this card's effect."},"Tristan Wren|25":{"m":1,"t":"W Or r only. Add 1 Tristan Wren miniature. LEADER. This unit gains PRECISE 2. Allied units may issue Orders to this unit regardless of Affiliation."},"Tristan Wren|34":{"m":1,"t":"Add 1 Tristan Wren miniature.","w":"TRISTAN'SBLASTER $1-3 LETHAL 1. SUPPRESSIVE"},"Trusted Agent|5":{"t":"During the Issue Orders step of the Command Phase, you may [TAP] this card. If you do, choose an allied A unit. This unit may issue an Order to the chosen unit, regardless of Affiliation."},"Turbo-Charge|5":{"t":"GENERAL GRIEVOUS, WHEEL BIKE WARLORD AND TSMEU-6 WHEEL BIKES ONLY When this unit makes a Move action, it may [TAP] this card. If it does, this unit increases its Speed to 3 during this Move action."},"Twin Beam Cannons|30":{"t":"","w":"TWIN BEAM CANNONS FIXED: FRONT. BEAM 2"},"Twin Blaster Cannons|25":{"t":"At the start of this unit's Activation, you may halve this weapon's dice and keyword values until the end of its Activation. If you do, this unit gains Gunslinger until the end of its Activation.","w":"Blast ER CANNONS FIXED: FRONT. CRITICAL 2"},"Twin Blaster Cannons|5":{"t":"LM-432 CRAB DROID 0NLY.","w":"TWIN Blast ER CANNONS FIXED: FRONT"},"Twin Laser Turret|14":{"t":"","w":"TWIN LASER CANNON CRITICAL 1"},"Twin Lightsabers|0":{"t":"JEDI KNIGHT OR JEDI KNIGHT GENERAL ONLY.","w":"TWIN LIGHTSABERS HIGH VELOCITY. IMPACT 2. PIERCE 1"},"Twin Missile Pods|25":{"t":"At the start of this unit's Activation, you may halve this weapon's dice and keyword values until the end of its Activation. If you do, this unit gains Gunslinger until the end of its Activation.","w":"Blast ER CANNONS FIXED: FRONT. Impact 2"},"Tyrannical Taskmaster|8":{"t":"SUPER TACTICAL COMMAND DROID ONLY. This unit gains 1 @ upgrade slot. At the end of this unit's Activation, ready up to 1 of it's exhausted Upgrade Cards."},"Underworld Connections|5":{"t":"","w":"This unit gains ALLIES OF Convenience ."},"Unorthodox Tactician|16":{"t":"At the start of this unit's Activation, roll 3 red defense dice. For each Tor /result, choose a different allied unit within. Each chosen unit gains 1 Aim token."},"Unseen Saboteur|5":{"t":"REBEL AGENT OR REBEL OFFICER ONLY. During Setup, choose another allied non- non- Trooper unit. The chosen unit gains PREPARED POSITION. This unit gains Low Profile and","w":"PREPARED POSITION ."},"Unstable Astromech|16":{"t":"A-A5 SPEEDER TRUCK 0R X-34 LANDSPEEDER ONLY. At the end of this unit's Activation, you may × this card. If you do, this unit may make an attack or Move. Then, after the effect is resolved, roll 3 black attack dice. This unit suffers 1 Wound for each and result rolled."},"Up Close and Personal|8":{"t":"When this unit makes a Ranged attack against an enemy unit within, after that attack is resolved, this unit gains 1 Dodge token.."},"Ursa Wren|25":{"m":1,"t":"\"以7NO Add 1 Ursa Wren miniature. This unit increases its value by 1 and","w":"gains DEFEND 1. LEADER."},"Ursa Wren|34":{"m":1,"t":"Add 1 Ursa Wren miniature. LEADER. This unit gains DAUNTLEss.","w":"URSA'SBLASTER 2- LONG SHOT"},"Veteran Clone Pilot|7":{"t":"Only. When this unit or an allied Clone Trooper unit within and in LOS of this unit declares an attack or is declared as the defender of an attack, you may I this card. If you do, until the attack is resolved, this unit and that allied Clone Trooper unit may spend each other's Aim tokens, Dodge tokens and Surge tokens. During the END Phase, ready this card."},"Vibro Axe|8":{"t":"REBEL AGENT OR REBEL OFFICER ONLY. This unit gains CHARGE.","w":"VIBRO AXE IMPACT 1. LETHAL 1"},"Vibrosword|8":{"t":"MANDALORIAN LEADER OR MANDALORIAN HUNTER ONLY. This unit gains CHARGE and Duelist. While defending against a Melee attack, during the Modify Dice Step, this unit may flip any number of its active Shield tokens to their inactive side to cancel 1 or ☆ result for each Shield token flipped in this way.","w":"VIBROSWORD PIERCE 1"},"Vigilance|9":{"t":"At the start of the Remove Tokens step, choose either 1 allied Trooper unit within of this unit or up to 2 allied Trooper units within 2 of this unit. Each chosen unit does not remove up to 1 Dodge token."},"Viper Recon Droid|9":{"m":1,"t":"Add 1 Viper Recon Droid miniature. SIDEARM: MELEE, RANGED. This unit gains OBSERVE 2.","w":"RECON Blast ER"},"War Party Leader|5":{"t":"Mandalorian Leader only. This unit increases its [COURAGE] by 1. This unit gains Direct: Mercenary Trooper and Inspire 1."},"Waxer|20":{"m":1,"t":"Add 1 Waxer miniature. LEADER. This unit gains Disciplined 1 and Scout 1."},"Wedge Antilles|5":{"t":"This unit gains Field Commander. > This unit makes a Pivot."},"Weequay Captain|18":{"m":1,"t":"Add 1 Weequay Captain miniature LEADER. At the start of this unit's Activation, you may [TAP] this card. If you do, this unit cannot remove Suppression tokens or be Suppressed during its Activation.","w":"BRAVADO 2-"},"Weequay Crew|0":{"t":"At the start of the Activation Phase, this unit gains 1 Aim token or 1 Dodge token if there are 1 or more other allied units within Q of this unit."},"Weequay Pirate Squad|30":{"m":3,"t":"Add 3 Weequay Pirate miniatures. This unit gains INDOMITABLE. This unit has this keyword even if these miniatures are defeated. This unit is in cohesion if all miniatures are within of the unit leader instead of within V. This unit has this rule even if these miniatures are defeated. This unit cannot be Deploy ed or issued Orders using the Transport keyword unless the unit with Transport has the same Affiliation as this unit."},"Whipcord Launcher|5":{"t":"MANDALORIAN TROOPER OR MANDALORIAN TROOPER ONLY. Choose an enemy Trooper unit within and in LOS and this card. The chosen unit gains 2 Immobilize tokens and 2 Suppression tokens."},"Wrecker|0":{"m":1,"t":"Add 1 Wrecker miniature. While this miniature is on the battlefield, OmEGA Counterparts in this unit cannot be assigned Wounds.","w":"WRECKER'SBLASTER"},"XS-IV Assault Cannon|49":{"m":1,"t":"Add 1 XS-IV Assault Cannon Dark Trooper miniature.","w":"XS-IV ASSAULT CANNON CRITICAL 1"},"You're Not All the Same to Me|5":{"t":"During Setup, choose 1 allied Clone Trooper Infantry unit. The chosen unit","w":"gains RETINUE: PLo Koon"},"Z-6 Clone Trooper|22":{"m":1,"t":"Add 1 Z-6 Clone Trooper miniature.","w":"Z-6 RoTARY BLASER"},"Z-6 Riot Baton|5":{"t":"IMPERIAL AGENT OR IMPERIAL OFFICER ONLY. This unit gains IMMUNE: MELEE PIERCE.","w":"Z-6 RIOT BATON SUPPRESSIVE"},"Z-6 Trooper|20":{"m":1,"t":"Add 1 Z-6 Trooper miniature.","w":"Z-6 RoTARY Blast ER E-L+"}};
+const EXPEND_UPGRADES = {"103.webp":1,"176.webp":1,"185.webp":1,"209.webp":1,"626.webp":1,"2713.webp":1,"2715.webp":1,"2775.webp":1,"3667.webp":1,"9400.webp":1,"15012.webp":1,"19827.webp":1,"19828.webp":1,"19831.webp":1,"19832.webp":1,"19833.webp":1,"19896.webp":1,"20274.webp":1,"20314.webp":1,"20709.webp":1,"22605.webp":1,"22606.webp":1,"22607.webp":1,"22910.webp":1,"22917.webp":1,"22920.webp":1,"22923.webp":1};
 
 const UNIT_STATS={
   "at":{"sp":2,"w":20,"cg":null,"dd":"r","ds":false,"as":"c"},
@@ -5132,6 +5288,7 @@ function renderSavedLists(){
       </div>
       <div class="lcard-acts" onclick="event.stopPropagation()">
         <button class="lcard-btn primary" onclick="studyList('${lst.id}','learn')" title="Flashcards for this list's keywords">&#9654; Study</button>
+        <button class="lcard-btn primary" onclick="openPlay('${lst.id}')" title="Unit cards and keywords on screen, with dead units and used cards marked off">${pvInProgress(lst.id)?'Resume game':'Play'}</button>
         <button class="lcard-btn" onclick="printListUnits('${lst.id}')" title="Print unit cards with their keywords">&#128444; By unit</button>
         <button class="lcard-btn" onclick="printListKeywords('${lst.id}')" title="Print every keyword in the list">&#128438; Keywords</button>
       </div>
@@ -5202,6 +5359,7 @@ function renderListDetail(){
     list.createdAt?`<span>Saved ${escHtml(new Date(list.createdAt).toLocaleDateString())}</span>`:''];
   document.getElementById('ld-meta').innerHTML=metaBits.filter(Boolean).join('');
   document.getElementById('ld-progress').innerHTML=progressBar(listLearnProgress(list));
+  document.getElementById('ld-play').textContent=pvInProgress(list.id)?'Resume game':'Play';
   const hero=document.getElementById('ld-hero');
   const lead=units.find(u=>savedUnitArt(u));
   hero.style.setProperty('--hero-img',lead?`url("${savedUnitArt(lead)}")`:'none');
@@ -5407,6 +5565,7 @@ function deleteList(listId){
   if(!lst) return false;
   if(!confirm(`Delete "${lst.name}"? This can't be undone.`)) return false;
   saveLists(loadLists().filter(l=>l.id!==listId));
+  pvSave(listId,null);
   if(activeListId===listId) setListFilter(null);
   if(_lmListId===listId) document.getElementById('list-modal-bg').classList.remove('on');
   renderSavedLists();
@@ -6129,6 +6288,346 @@ function printListUnits(listId){
     <p class="pk-footer">SW Legion Keywords App: ${new Date().toLocaleDateString()}</p>`;
   whenImagesReady(pane).then(()=>window.print());
 }
+
+// ─── PLAY VIEW ───────────────────────────────────────────────────────────────
+// The print-by-unit sheet as a live page: every unit's card, upgrade cards and
+// keywords, with state you can mark. Not a turn tracker -- it only remembers
+// which units are dead, which cards are used up, and the command card in play.
+//
+// State is per list and per device, kept out of the list records (like
+// swlegion_list_opened) so tapping during a game doesn't trigger a cloud sync:
+//   swlegion_play = {listId: {dead:{unitKey:1}, used:{cardKey:1},
+//                             cmds:[names], cmdUsed:{name:1}, cmd:name}}
+// unitKey is "<index in list.units>-<copy>", so each copy of a 3x unit is its own.
+let _pvListId=null;
+let _pvKws=[];    // keyword groups behind the chips on screen, by data-kw
+let _pvCosts={};  // unitKey -> points
+
+function _pvAll(){
+  try{ return JSON.parse(localStorage.getItem('swlegion_play')||'{}')||{}; }
+  catch(e){ return {}; }
+}
+function pvState(listId){
+  const st=_pvAll()[listId]||{};
+  return {dead:{}, used:{}, cmds:[], cmdUsed:{}, cmd:'', ...st};
+}
+function pvSave(listId, st){
+  const all=_pvAll();
+  if(st) all[listId]=st; else delete all[listId];
+  try{ localStorage.setItem('swlegion_play',JSON.stringify(all)); }catch(e){}
+}
+function pvInProgress(listId){
+  const st=pvState(listId);
+  return !!(st.cmd||[st.dead,st.used,st.cmdUsed].some(o=>Object.keys(o).length));
+}
+
+function openPlay(listId){
+  if(!getListById(listId)) return;
+  _pvListId=listId;
+  _markListOpened(listId);
+  showScreen('play-screen');
+  document.getElementById('play-screen').scrollTop=0;
+}
+
+function savedUpgradeCost(up){
+  const t=ttaUpgradeOf(up);
+  return t&&t.c!==undefined?t.c:(up.c||0);
+}
+// Points one copy of a saved unit is worth: unit card + its upgrades, at
+// current Tabletop Admiral points (the same sum the by-unit sheet prints).
+function savedUnitCost(u, upgCards){
+  const t=ttaUnitFor(u);
+  return (t&&t.c!==undefined?t.c:(u.cost||0))
+    +upgCards.reduce((n,up)=>n+savedUpgradeCost(up),0);
+}
+
+function renderPlay(){
+  const list=getListById(_pvListId);
+  if(!list){ showScreen('lists-screen'); return; }
+  const st=pvState(list.id);
+  _pvKws=[]; _pvCosts={};
+  document.getElementById('pv-name').textContent=list.name;
+
+  // Keywords taken off the list in the Edit tab stay off here too.
+  const active=(list.keywords&&list.keywords.length)?list.keywords.map(kwParse):null;
+  const all=list.units||[];
+  const html=sortUnitsByRank(all).map(u=>{
+    const upgCards=u.upgradeCards&&u.upgradeCards.length
+      ? u.upgradeCards : (u.upgrades||[]).map(n=>({n,c:0,i:''}));
+    const removed=new Set(active?(u.kws||[]).map(kwParse)
+      .filter(e=>!active.some(a=>kwSame(a,e))).map(e=>e.key):[]);
+    const srcs=unitKeywordSources(u,removed);
+    const chip=g=>`<button type="button" class="kw-tag ld-kw ld-kw-${escHtml(g.card&&g.card.type||'')}`+
+      `${g.card?'':' nocard'}" data-kw="${_pvKws.push(g)-1}">${escHtml(kwDisplay(g))}</button>`;
+    const kwRow=(lbl,gs)=>gs.length
+      ? `<div class="ld-kwrow"><span class="ld-kwlbl">${lbl}</span>${gs.map(chip).join('')}</div>` : '';
+    const kws=kwRow('Unit',srcs.unit)+kwRow('Upgrades',srcs.upgrades);
+    const art=savedUnitArt(u);
+    const cost=savedUnitCost(u,upgCards);
+    const copies=u.count||1;
+    return Array.from({length:copies},(_,i)=>{
+      const key=all.indexOf(u)+'-'+i;
+      _pvCosts[key]=cost;
+      const dead=!!st.dead[key];
+      const label=u.name+(copies>1?' #'+(i+1):'');
+      const upgs=upgCards.map((up,j)=>_pvUpgrade(up,`${key}-${j}`,st)).join('');
+      return `<section class="pv-unit${dead?' dead':''}" data-unit="${key}">
+        <div class="pv-head">
+          <span class="pv-uname">${escHtml(label)}</span>
+          ${u.title?`<span class="ld-unit-title">${escHtml(u.title)}</span>`:''}
+          ${u.rank?`<span class="ld-rank">${escHtml(u.rank)}</span>`:''}
+          <span class="pv-cost">${cost} pts</span>
+          <button type="button" class="pv-dead-btn" aria-label="Mark ${escHtml(label)} dead" aria-pressed="${dead}"
+            onclick="pvToggleDead('${key}')">${dead?'Undo':'&#10005; Dead'}</button>
+        </div>
+        <div class="pv-body">
+          <div class="pv-card">${art
+            ? `<img src="${art}" alt="${escHtml(u.name)} card" onclick="openImgViewer(this.src,this.alt)"
+                 onerror="this.parentNode.classList.add('noart');this.remove()">`:''}
+            <span class="pv-artname">${escHtml(u.name)}</span></div>
+          <div class="pv-info">
+            ${kws||'<div class="ld-kwrow"><span class="ld-kwlbl">No keywords</span></div>'}
+          </div>
+          ${upgs?`<div class="pv-upgs">${upgs}</div>`:''}
+        </div>
+      </section>`;
+    }).join('');
+  }).join('');
+  document.getElementById('pv-units').innerHTML=html
+    ||`<div class="lists-empty">This list was saved before unit details were kept.
+        Re-import it to play with it here.</div>`;
+  renderPlayScore();
+  renderPlayCommands();
+}
+
+// One upgrade card. Tapping it crosses it off. Cards with the expend icon also
+// get a labelled button, so the once-per-game ones stand out from the rest.
+function _pvUpgrade(up, key, st){
+  const src=savedUpgradeArt(up);
+  const cost=savedUpgradeCost(up);
+  const used=!!st.used[key];
+  const tta=ttaUpgradeOf(up);
+  const expend=!!(tta&&tta.a&&EXPEND_UPGRADES[tta.a]);
+  return `<div class="pv-upg${expend?' expend':''}${used?' used':''}${src?'':' noart'}" data-upg="${key}">
+    <button type="button" class="pv-upg-hit" aria-pressed="${used}" aria-label="Cross off ${escHtml(up.n)}"
+      title="Tap to cross off" onclick="pvToggleUsed('${key}')">
+      ${src?`<img src="${src}" alt="" onerror="this.closest('.pv-upg').classList.add('noart');this.remove()">`:''}
+      <span class="pv-artname">${escHtml(up.n)}</span></button>
+    <div class="pv-upg-cap"><span>${escHtml(up.n)}${cost?` <em>${cost}</em>`:''}</span>
+      ${src?`<button type="button" class="pv-zoom" aria-label="Enlarge ${escHtml(up.n)}" title="Enlarge"
+        onclick="openImgViewer(${escHtml(JSON.stringify(src))},${escHtml(JSON.stringify(up.n))})">&#10530;</button>`:''}</div>
+    ${expend?`<button type="button" class="pv-expend" aria-pressed="${used}" aria-label="Expend ${escHtml(up.n)}"
+      onclick="pvToggleUsed('${key}')">${used?'Expended':'&#10005; Expend'}</button>`:''}
+  </div>`;
+}
+
+function _pvFlip(map, key){ if(map[key]) delete map[key]; else map[key]=1; return !!map[key]; }
+
+function pvToggleDead(key){
+  const st=pvState(_pvListId), dead=_pvFlip(st.dead,key);
+  pvSave(_pvListId,st);
+  const el=document.querySelector(`#pv-units [data-unit="${key}"]`);
+  el.classList.toggle('dead',dead);
+  const btn=el.querySelector('.pv-dead-btn');
+  btn.innerHTML=dead?'Undo':'&#10005; Dead';
+  btn.setAttribute('aria-pressed',dead);
+  renderPlayScore();
+}
+function pvToggleUsed(key){
+  const st=pvState(_pvListId), used=_pvFlip(st.used,key);
+  pvSave(_pvListId,st);
+  const el=document.querySelector(`#pv-units [data-upg="${key}"]`);
+  el.classList.toggle('used',used);
+  el.querySelector('.pv-upg-hit').setAttribute('aria-pressed',used);
+  const btn=el.querySelector('.pv-expend');
+  if(btn){ btn.innerHTML=used?'Expended':'&#10005; Expend'; btn.setAttribute('aria-pressed',used); }
+}
+function renderPlayScore(){
+  const st=pvState(_pvListId), keys=Object.keys(_pvCosts);
+  const sum=ks=>ks.reduce((n,k)=>n+_pvCosts[k],0);
+  const dead=keys.filter(k=>st.dead[k]);
+  document.getElementById('pv-kp').textContent=sum(dead);
+  document.getElementById('pv-kp-total').textContent='of '+sum(keys);
+  document.getElementById('pv-alive').textContent=`${keys.length-dead.length} of ${keys.length}`;
+}
+function pvReset(){
+  if(!confirm('Start a new game? This clears the dead units, crossed-off cards and the command card in play.')) return;
+  // The command hand is part of the list, not of one game, so it stays.
+  pvSave(_pvListId,{cmds:pvState(_pvListId).cmds});
+  renderPlay();
+}
+
+// ── Command cards ──
+// The hand is the list's own command cards (Tabletop Admiral JSON imports have
+// them) plus any picked here, since list links don't carry them.
+function _cmdKey(s){ return String(s||'').toLowerCase().replace(/[‘’]/g,"'").replace(/\s+/g,' ').trim(); }
+function findCommand(name){ return COMMANDS.find(c=>_cmdKey(c.n)===_cmdKey(name))||null; }
+function pvHand(list, st){
+  const seen=new Set();
+  return [...(list.commandCards||[]),...st.cmds].map(String)
+    .filter(n=>{ const k=_cmdKey(n); return !seen.has(k)&&seen.add(k); })
+    .map(n=>({n,c:findCommand(n)}))
+    .sort((a,b)=>((a.c&&a.c.p)||0)-((b.c&&b.c.p)||0)||a.n.localeCompare(b.n));
+}
+function _cmdImg(c, attrs){
+  return c&&c.i?`<img src="images/commands/${encodeURIComponent(c.i)}" ${attrs||'alt=""'}
+    onerror="this.parentNode.classList.add('noart');this.remove()">`:'';
+}
+function renderPlayCommands(){
+  const list=getListById(_pvListId), st=pvState(_pvListId);
+  const hand=pvHand(list,st);
+  const cur=hand.find(h=>h.n===st.cmd);
+  document.getElementById('pv-cmd-now').innerHTML=cur
+    ? `<div class="pv-cmd-big${cur.c&&cur.c.i?'':' noart'}">${_cmdImg(cur.c,
+        `alt="${escHtml(cur.n)}" onclick="openImgViewer(this.src,this.alt)"`)}
+        <span class="pv-artname">${escHtml(cur.n)}</span></div>`
+    : `<div class="pv-cmd-none">${hand.length?'Tap a card below to put it in play.'
+        :'Add your command cards to pick one.'}</div>`;
+  document.getElementById('pv-cmd-hand').innerHTML=hand.map((h,i)=>{
+    const used=!!st.cmdUsed[h.n], on=h.n===st.cmd;
+    return `<div class="pv-hand${used?' used':''}${on?' on':''}">
+      <button type="button" class="pv-hand-card${h.c&&h.c.i?'':' noart'}" aria-pressed="${on}"
+        title="${escHtml(h.n)}" onclick="pvPlayCmd(${i})">${_cmdImg(h.c)}
+        <span class="pv-artname">${escHtml(h.n)}</span></button>
+      <button type="button" class="pv-hand-x" aria-pressed="${used}" title="Cross off"
+        aria-label="Cross off ${escHtml(h.n)}" onclick="pvUseCmd(${i})">&#10005;</button>
+    </div>`;
+  }).join('');
+}
+function _pvHandName(i){
+  return pvHand(getListById(_pvListId),pvState(_pvListId))[i].n;
+}
+// Tap a card to put it in play; tap it again to clear it.
+function pvPlayCmd(i){
+  const st=pvState(_pvListId), n=_pvHandName(i);
+  st.cmd=st.cmd===n?'':n;
+  pvSave(_pvListId,st); renderPlayCommands();
+}
+function pvUseCmd(i){
+  const st=pvState(_pvListId);
+  _pvFlip(st.cmdUsed,_pvHandName(i));
+  pvSave(_pvListId,st); renderPlayCommands();
+}
+
+function openCmdPicker(){
+  document.getElementById('pv-pick-q').value='';
+  renderCmdPicker();
+  document.getElementById('pv-pick-bg').classList.add('on');
+}
+function closeCmdPicker(e){
+  if(e&&e.target.id!=='pv-pick-bg') return;
+  document.getElementById('pv-pick-bg').classList.remove('on');
+}
+// Without a search: the cards this list can take (generic, its faction's, its
+// commanders'). A search looks through every command card.
+function renderCmdPicker(){
+  const list=getListById(_pvListId), st=pvState(_pvListId);
+  const q=_cmdKey(document.getElementById('pv-pick-q').value);
+  const names=new Set((list.units||[]).map(u=>_cmdKey(u.name)));
+  // Tabletop Admiral files the Mandalorian units under Mercenary, while their
+  // command cards say Mandalorians.
+  const side=f=>_normFaction(f).replace('mandalorian','mercenary');
+  const fits=c=>c.c?c.c.split('/').some(p=>names.has(_cmdKey(p)))
+    :(!c.f||side(c.f)===side(list.faction));
+  const fromList=new Set((list.commandCards||[]).map(_cmdKey));
+  const added=new Set(st.cmds.map(_cmdKey));
+  const rank=c=>c.c?0:c.f?1:2;   // commanders' own, faction, generic
+  const hits=COMMANDS.filter(c=>q?_cmdKey(c.n+' '+(c.c||'')).includes(q):fits(c))
+    .sort((a,b)=>rank(a)-rank(b)||(a.p||0)-(b.p||0)||a.n.localeCompare(b.n));
+  document.getElementById('pv-pick-grid').innerHTML=hits.map(c=>{
+    const k=_cmdKey(c.n), own=fromList.has(k), on=own||added.has(k);
+    return `<button type="button" class="cmd-card pv-pick${on?' on':''}" aria-pressed="${on}"${own?' disabled':''}
+        onclick="pvPickCmd(${COMMANDS.indexOf(c)})">
+      <div class="cmd-thumb">${c.i?`<img loading="lazy" src="images/commands/${encodeURIComponent(c.i)}" alt="">`:''}
+        <span class="cmd-pip">${c.p?'●'.repeat(c.p):'—'}</span></div>
+      <div class="cmd-lbl"><div class="cmd-name">${escHtml(c.n)}</div>
+        <div class="cmd-sub">${own?'In your list':on?'In your hand':escHtml(c.c||CMD_FACTION_LABELS[c.f||'']||'Generic')}</div></div>
+    </button>`;
+  }).join('')||'<div class="cat-count">No command cards match.</div>';
+}
+function pvPickCmd(idx){
+  const n=COMMANDS[idx].n, st=pvState(_pvListId);
+  if(st.cmds.includes(n)){
+    st.cmds=st.cmds.filter(x=>x!==n);
+    delete st.cmdUsed[n];
+    if(st.cmd===n) st.cmd='';
+  } else st.cmds.push(n);
+  pvSave(_pvListId,st);
+  renderCmdPicker(); renderPlayCommands();
+}
+
+// ── Keyword popover ──
+// Hover (or tap) a chip for our summary; its button opens the official rule.
+let _kwPop=null, _kwPopFor=null, _kwPopPinned=false, _kwPopTimer=null;
+function closeKwPop(){
+  clearTimeout(_kwPopTimer);
+  if(_kwPop) _kwPop.classList.remove('on');
+  _kwPopFor=null; _kwPopPinned=false;
+}
+function _placeKwPop(){
+  const r=_kwPopFor.getBoundingClientRect(), p=_kwPop.getBoundingClientRect();
+  const x=Math.min(Math.max(8,r.left),innerWidth-p.width-8);
+  // Below the chip, or above it when that side has more room.
+  const below=innerHeight-r.bottom-14, above=r.top-14;
+  const up=p.height>below&&above>below;
+  _kwPop.style.left=x+'px';
+  _kwPop.style.top=Math.max(8,Math.min(up?r.top-6-p.height:r.bottom+6,innerHeight-p.height-8))+'px';
+}
+function openKwPop(chip){
+  clearTimeout(_kwPopTimer);
+  if(_kwPopFor===chip) return;
+  const g=_pvKws[+chip.dataset.kw], card=g.card;
+  _kwPopFor=chip; _kwPopPinned=false;
+  let sum=card?(card.summary||''):'';
+  if(g.value!==null) sum=sum.replace(/\bX\b/g,String(g.value));
+  const rule=card?(card.definition||''):'';
+  const ruleHtml=`<div class="kwp-rule">${escHtml(rule)}<div class="kwp-src">${card?escHtml(cardSource(card)):''}</div></div>`;
+  _kwPop.innerHTML=`<div class="kwp-name">${escHtml(kwDisplay(g))}</div>
+    ${g.label?`<div class="kwp-from">${escHtml(g.label)}</div>`:''}
+    ${sum?`<div class="kwp-sum">${escHtml(sum)}</div>`:''}
+    ${!rule?(sum?'':'<div class="kwp-sum">No rules text for this keyword.</div>')
+      :sum?`<button type="button" class="kwp-more" aria-expanded="false">Official rule</button>`
+      :ruleHtml}`;
+  const more=_kwPop.querySelector('.kwp-more');
+  if(more) more.onclick=e=>{
+    e.stopPropagation();
+    _kwPopPinned=true;   // being read: don't vanish if the mouse drifts off
+    more.outerHTML=ruleHtml;
+    _placeKwPop();
+  };
+  _kwPop.scrollTop=0;
+  _kwPop.classList.add('on');
+  _placeKwPop();
+}
+function _initKwPop(){
+  _kwPop=document.createElement('div');
+  _kwPop.id='kw-pop'; _kwPop.setAttribute('role','dialog'); _kwPop.setAttribute('aria-label','Keyword');
+  document.body.appendChild(_kwPop);
+  const scr=document.getElementById('play-screen');
+  const chipOf=e=>e.target.closest&&e.target.closest('#play-screen [data-kw]');
+  const leave=()=>{ clearTimeout(_kwPopTimer); if(!_kwPopPinned) _kwPopTimer=setTimeout(closeKwPop,250); };
+  scr.addEventListener('pointerover',e=>{
+    if(e.pointerType!=='mouse') return;   // touch opens on tap, below
+    const chip=chipOf(e);
+    if(!chip||_kwPopPinned) return;
+    clearTimeout(_kwPopTimer);
+    if(chip!==_kwPopFor) _kwPopTimer=setTimeout(()=>openKwPop(chip),120);
+  });
+  scr.addEventListener('pointerout',e=>{ if(e.pointerType==='mouse'&&chipOf(e)) leave(); });
+  _kwPop.addEventListener('pointerenter',()=>clearTimeout(_kwPopTimer));
+  _kwPop.addEventListener('pointerleave',e=>{ if(e.pointerType==='mouse') leave(); });
+  // Click or tap a chip pins it open; again, or anywhere else, closes it.
+  document.addEventListener('click',e=>{
+    if(_kwPop.contains(e.target)) return;
+    const chip=chipOf(e);
+    if(!chip||(chip===_kwPopFor&&_kwPopPinned)){ closeKwPop(); return; }
+    openKwPop(chip); _kwPopPinned=true;
+  });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeKwPop(); closeCmdPicker(); } });
+  scr.addEventListener('scroll',closeKwPop,{passive:true});
+  addEventListener('resize',closeKwPop);
+}
+_initKwPop();
 
 // ─── COMMAND CARD BROWSER ────────────────────────────────────────────────────
 // COMMANDS is every Command Card across all factions. Roster + art come from

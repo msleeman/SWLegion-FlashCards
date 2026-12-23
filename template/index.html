@@ -270,6 +270,7 @@
     </div>
     <div class="ld-actions">
       <button class="big-btn gold sm" onclick="studyList(_ldListId,'learn')">&#9654; Study keywords</button>
+      <button class="big-btn gold sm" id="ld-play" onclick="openPlay(_ldListId)" title="Unit cards and keywords on screen, with dead units and used cards marked off">Play</button>
       <button class="ld-btn" onclick="studyList(_ldListId,'quiz')">Quiz</button>
       <button class="ld-btn" onclick="printListUnits(_ldListId)" title="Unit cards with their keywords and dice maths">&#128444; Print by unit</button>
       <button class="ld-btn" onclick="printListKeywords(_ldListId)" title="Every keyword in the list, A&ndash;Z">&#128438; Print keywords</button>
@@ -299,6 +300,41 @@
         </section>
       </aside>
     </div>
+  </div>
+</div>
+
+<!-- PLAY SCREEN: the by-unit sheet as a live page -->
+<div class="screen" id="play-screen" style="background:#0a0a0f;overflow-y:auto">
+  <div class="pv-bar">
+    <button class="dark-pill" onclick="openListDetail(_pvListId)">&#8592; List</button>
+    <h1 id="pv-name"></h1>
+    <div class="pv-stat kp" title="Points of this list's dead units, upgrades included">
+      Kill points <strong id="pv-kp">0</strong> <span id="pv-kp-total"></span></div>
+    <div class="pv-stat">Units alive <strong id="pv-alive"></strong></div>
+    <button class="dark-pill" onclick="pvReset()">New game</button>
+  </div>
+  <div class="pv-wrap">
+    <div id="pv-units"></div>
+    <aside class="pv-side">
+      <div class="pv-side-head">
+        <h2>Command card</h2>
+        <button class="dark-pill" onclick="openCmdPicker()">+ Add cards</button>
+      </div>
+      <div id="pv-cmd-now"></div>
+      <div id="pv-cmd-hand"></div>
+    </aside>
+  </div>
+</div>
+
+<!-- COMMAND CARD PICKER (play screen) -->
+<div id="pv-pick-bg" onclick="closeCmdPicker(event)">
+  <div class="pv-pick-box" role="dialog" aria-label="Choose command cards">
+    <div class="pv-pick-top">
+      <input type="text" id="pv-pick-q" class="list-url-input" placeholder="Search every command card or commander..."
+             autocomplete="off" oninput="renderCmdPicker()">
+      <button class="big-btn gold sm" onclick="closeCmdPicker()">Done</button>
+    </div>
+    <div class="cmd-grid" id="pv-pick-grid"></div>
   </div>
 </div>
 
